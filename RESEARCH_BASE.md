@@ -1,4 +1,4 @@
-# BitZeta — Theoretical Framework & Verified Errata
+# BitZeta — Theoretical Framework & Methodological Safeguards
 
 ## 1. Core Thread
 Primality is base-independent, yet writing primes in base 2 exposes a structural friction between **additive powers of 2** and **multiplicative indivisibility**. Both research tracks in BitZeta are coupled through the parity of the binary Hamming weight $s_2(p)$ (the popcount of $p$):
@@ -9,18 +9,18 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
   $$L_{\max} \le 2\min(E, O) + \mathbf{1}_{E \neq O}$$
   further tightened by the **leaf lemma** (a simple path has at most 2 endpoints, so it can visit at most 2 degree-1 vertices).
 
-## 2. Verified Errata (Corrections Applied to Initial Notes)
-| Topic | Issue in Earlier Draft | Verified Correction |
-|---|---|---|
-| Riemann Hypothesis status | Claimed a verified Lean proof (Nov. 2026) as established fact. | **Do not use as a premise** without primary-source verification. All experiments are independent of RH. |
-| Error bound under RH | Stated as $O(x\log x)$. | $|\pi(x) - \operatorname{Li}(x)| = O(\sqrt{x}\log x)$ and $|\psi(x) - x| = O(\sqrt{x}\log^2 x)$. |
-| Lemke Oliver & Soundararajan (2016) | Presented as unconditional theorem with $1/\ln x$ decay. | **Conditional** on Hardy–Littlewood $k$-tuples; leading decay is $\frac{\ln\ln x}{\ln x}$. |
-| Prime X-ray diffraction (Torquato et al., 2018) | Equated directly with strict crystalline hyperuniformity. | **Effective hyperuniformity** on rescaled finite windows (Bragg peaks stem from Ramanujan sums). |
-| Base table row $k = 3$ (strict) | Listed `0 / 2` with an inline note. | Exact parity split is **1 even / 1 odd**: `5 (101)` and `7 (111)`. |
+## 2. Mathematical Precision & Methodological Safeguards
+- **Independence from the Riemann Hypothesis:** All computational experiments and combinatorics in this repository hold unconditionally and independently of the status of the Riemann Hypothesis (under RH, the classical prime-counting error bounds are $|\pi(x) - \operatorname{Li}(x)| = O(\sqrt{x}\log x)$ and $|\psi(x) - x| = O(\sqrt{x}\log^2 x)$).
+- **Prime residue transition biases:** Lemke Oliver & Soundararajan (2016) is conditional on a quantitative Hardy–Littlewood $k$-tuple conjecture, with leading asymptotic decay $\frac{\ln\ln x}{\ln x}$.
+- **Prime diffraction & hyperuniformity:** Torquato, Zhang & De Courcy-Ireland (2018) establishes effective hyperuniformity on rescaled finite windows, where Bragg-like peaks arise arithmetically from Ramanujan sums.
+- **Null-model discipline:** Modular wheel models ($Q = 6, 210, 30030$) must be subtracted and tested against $\pm 3\sigma$ permutation controls and the $\sqrt{\pi(x)}$ random-walk scale before interpreting finite-sample binary prime bias or twisted logarithmic spectra.
 
 ## 3. Certified Base Table (Frontier C — Strict Mode, $2^{k-1} \le p < 2^k$)
+Companion to [OEIS A353738](https://oeis.org/A353738) (`OFFSET 1`, $a(1) = 0$ since no primes lie in $[1, 2)$). While A353738 tracks cumulative primes $p < 2^k$, strict mode restricts vertices to exact $k$-bit primes $2^{k-1} \le p < 2^k$:
+
 | $k$ | Total Primes | Even / Odd Popcount | Max Primes | Max Steps | Verified Graph Structure |
 |---:|---:|---:|---:|---:|---|
+| 1 | 0 | 0 / 0 | 0 | 0 | Empty ($[1, 2)$ contains no primes) |
 | 2 | 2 | 1 / 1 | 2 | 1 | `2 -> 3` |
 | 3 | 2 | 1 / 1 | 2 | 1 | `5 -> 7` |
 | 4 | 2 | 0 / 2 | 1 | 0 | `11`, `13` isolated ($11 \oplus 13 = 6$) |

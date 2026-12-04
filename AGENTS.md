@@ -1,4 +1,4 @@
-# AGENTS.md — Context & Rigor Rules for Antigravity
+# AGENTS.md — Scientific Rigor & Research Guidelines
 
 **BitZeta** is an experimental mathematics project investigating how the binary representation of prime numbers interacts with their multiplicative and spectral structure, anchored in binary 1-bit parity ($s_2(p)$):
 
@@ -7,7 +7,7 @@
 
 ## Mandatory Scientific Rigor Rules
 1. **Double verification:** Every mathematical claim, upper bound, sequence term, or witness path must be verified computationally (and by hand on small base cases).
-2. **Do not assume unverified premises:** Do NOT assume the Riemann Hypothesis is proven (an earlier draft referenced an unverified Lean proof claim). All experiments in this repository are valid independently of the status of RH.
+2. **Do not assume unverified premises:** Do NOT assume the Riemann Hypothesis is proven. All experiments in this repository are valid independently of the status of RH.
 3. **Exact known bounds and citations:**
    - Under RH: $|\pi(x) - \operatorname{Li}(x)| = O(\sqrt{x}\log x)$ and $|\psi(x) - x| = O(\sqrt{x}\log^2 x)$ (never $O(x\log x)$).
    - Lemke Oliver & Soundararajan (2016) is **conditional** on a quantitative Hardy–Littlewood $k$-tuple conjecture, with leading decay $\frac{\ln\ln x}{\ln x}$ (not $1/\ln x$).
@@ -20,7 +20,7 @@
 - `k = 2..7` (step count): `1, 1, 0, 4, 2, 6`
 - `k = 4` cumulative mode ($2 \le p < 16$): `5` primes (`11 -> 3 -> 7 -> 5 -> 13`).
 
-## Recommended Roadmap in Antigravity
+## Research Roadmap
 1. Run `python tests/test_base_verification.py` to validate the environment.
 2. Run `python scripts/prime_hypercube_cpsat.py` (strict mode, then cumulative mode) to certify exact terms up to $k = 12..14$, track bipartite packing efficiency, and cross-check sequences against OEIS.
 3. Upgrade Frontier C with biconnected-component / articulation-point pruning to push exact certification to $k \ge 14$.

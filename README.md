@@ -10,8 +10,8 @@
 ## Repository Layout
 ```text
 bitzeta/
-├── AGENTS.md                        # Agent instructions, rigor rules, and roadmap for Antigravity
-├── RESEARCH_BASE.md                 # Theoretical background, verified errata, and base table
+├── AGENTS.md                        # Repository conventions, scientific rigor rules, and roadmap
+├── RESEARCH_BASE.md                 # Theoretical background, methodological safeguards, and base table
 ├── README.md                        # Project overview and usage
 ├── requirements.txt                 # Python dependencies
 ├── .gitignore                       # Standard ignores for venv, caches, and generated media
@@ -50,9 +50,12 @@ pip install -r requirements.txt
    ```
    Generates `frontier_ab_experiment.png` and `prime_spectrum.wav` in the working directory.
 
-## Kickoff Prompt for Antigravity
-Open the `bitzeta` folder in Antigravity and start with:
-> Read `AGENTS.md` and `RESEARCH_BASE.md`. Run `python tests/test_base_verification.py` to verify the setup, then execute `scripts/prime_hypercube_cpsat.py` and `scripts/frontier_ab_experiment.py` and summarize the certified findings following all rigor rules in `AGENTS.md`.
+## Initial Certified Results
+- **Frontier C (Strict $k$-bit mode, $2^{k-1} \le p < 2^k$):** Certified exact longest simple-path prime counts for $k = 1..13$ (companion to [OEIS A353738](https://oeis.org/A353738), with $a(1) = 0$):
+  ```text
+  0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82
+  ```
+  Full machine-verified witness chains are archived in `bitzeta_cpsat_strict.json`.
 
 ## License
 Released under the [MIT License](LICENSE). Copyright (c) 2026 Ioan Daniel Vrenceanu.
