@@ -1,7 +1,9 @@
+import argparse
 import json
 import math
 import os
 import time
+import ortools
 from ortools.sat.python import cp_model
 
 from prime_hypercube_dfs import (
@@ -23,6 +25,14 @@ def solve_component_cpsat(
     time_limit_s: float = 30.0,
     num_workers: int | None = None,
 ):
+    """
+    Certifies or prunes the longest simple path in connected component `comp` via CP-SAT.
+
+    Note on unhinted INFEASIBLE return semantics:
+    When `len(posa_local) <= global_best_len`, the model enforces `total_used >= global_best_len + 1`.
+    If CP-SAT proves INFEASIBLE, returning `(posa_path, global_best_len, True)` certifies a valid
+    global pruning ceiling (`OPT(comp) <= global_best_len`), NOT `comp`'s standalone internal optimum.
+    """
     m = len(comp)
     comp_bound = component_upper_bound(comp, primes, adj)
     if comp_bound <= global_best_len:
@@ -102,7 +112,8 @@ def solve_component_cpsat(
     total_used = m - sum(skip[u] for u in range(m))
     model.Add(total_used <= comp_bound)
 
-    if len(posa_local) > global_best_len:
+    has_posa_hint = len(posa_local) > global_best_len
+    if has_posa_hint:
         model.Add(total_used >= len(posa_local))
         hint_path = posa_local if posa_local[0] <= posa_local[-1] else list(reversed(posa_local))
         used_set = set(hint_path)
@@ -120,11 +131,17 @@ def solve_component_cpsat(
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit_s
-    solver.parameters.num_search_workers = num_workers or max(1, (os.cpu_count() or 4))
+    effective_workers = num_workers or max(1, (os.cpu_count() or 4))
+    solver.parameters.num_search_workers = effective_workers
 
     status = solver.Solve(model)
 
     if status == cp_model.INFEASIBLE:
+        if has_posa_hint:
+            raise RuntimeError(
+                f"CP-SAT returned INFEASIBLE despite valid Pósa witness of length "
+                f"{len(posa_local)} > {global_best_len} (comp_bound={comp_bound})."
+            )
         return [comp[i] for i in posa_local], global_best_len, True
 
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -151,18 +168,28 @@ def run_cpsat_campaign(
     k_max: int = 13,
     strict: bool = True,
     time_per_comp_s: float = 30.0,
+    num_workers: int | None = None,
 ):
+    effective_workers = num_workers or max(1, (os.cpu_count() or 4))
+    ortools_ver = getattr(ortools, "__version__", "unknown")
     mode_label = "STRICT (2^(k-1) <= p < 2^k)" if strict else "CUMULATIVE (2 <= p < 2^k)"
-    print(f"\n=== BITZETA EXACT CP-SAT CERTIFIER | MODE: {mode_label} ===")
+    out_json = (
+        "bitzeta_cpsat_strict.json" if strict else "bitzeta_cpsat_cumulative.json"
+    )
+    print(
+        f"\n=== BITZETA EXACT CP-SAT CERTIFIER | MODE: {mode_label} | "
+        f"OR-Tools {ortools_ver} | workers={effective_workers} ===",
+        flush=True,
+    )
     is_prime = sieve_of_eratosthenes(1 << k_max)
 
     header = (
         f"{'k':>2} | {'Primes':>6} | {'MaxComp':>7} | {'Record':>6} | "
         f"{'Steps':>5} | {'UpperBnd':>8} | {'Effic.':>6} | {'Status':>10} | {'Time':>7}"
     )
-    print("-" * len(header))
-    print(header)
-    print("-" * len(header))
+    print("-" * len(header), flush=True)
+    print(header, flush=True)
+    print("-" * len(header), flush=True)
 
     seq_nodes = []
     seq_steps = []
@@ -188,7 +215,12 @@ def run_cpsat_campaign(
                 break
 
             comp_path, eff_bound, is_comp_exact = solve_component_cpsat(
-                comp, primes, adj, len(best_idx), time_limit_s=time_per_comp_s
+                comp,
+                primes,
+                adj,
+                len(best_idx),
+                time_limit_s=time_per_comp_s,
+                num_workers=effective_workers,
             )
             if len(comp_path) > len(best_idx):
                 best_idx = comp_path
@@ -206,11 +238,18 @@ def run_cpsat_campaign(
         n_steps = max(0, n_primes - 1)
         efficiency = (100.0 * n_primes / bipartite_ceiling) if bipartite_ceiling > 0 else 0.0
         status = "EXACT" if global_exact else "LOWER BND"
+        solver_status = "OPTIMAL" if global_exact else "FEASIBLE"
 
         seq_nodes.append(n_primes)
         seq_steps.append(n_steps)
         json_log[str(k)] = {
             "mode": mode_label,
+            "solver": "OR-Tools CP-SAT",
+            "ortools_version": ortools_ver,
+            "status": solver_status,
+            "time_limit_s": time_per_comp_s,
+            "workers": effective_workers,
+            "wall_time_s": round(dt, 4),
             "total_primes_k": len(primes),
             "bipartite_ceiling": bipartite_ceiling,
             "record_primes": n_primes,
@@ -221,23 +260,58 @@ def run_cpsat_campaign(
             "chain": prime_path,
         }
 
+        with open(out_json, "w", encoding="utf-8") as f:
+            json.dump(json_log, f, indent=2)
+
         print(
             f"{k:>2} | {len(primes):>6} | {max_comp_size:>7} | {n_primes:>6} | "
-            f"{n_steps:>5} | {global_bound:>8} | {efficiency:>5.1f}% | {status:>10} | {dt:>6.2f}s"
+            f"{n_steps:>5} | {global_bound:>8} | {efficiency:>5.1f}% | {status:>10} | {dt:>6.2f}s",
+            flush=True,
         )
 
-    print("-" * len(header))
-    out_json = (
-        "bitzeta_cpsat_strict.json" if strict else "bitzeta_cpsat_cumulative.json"
-    )
-    with open(out_json, "w", encoding="utf-8") as f:
-        json.dump(json_log, f, indent=2)
-    print(f"Primes (k>=2): {', '.join(map(str, seq_nodes))}")
-    print(f"Steps  (k>=2): {', '.join(map(str, seq_steps))}")
-    print(f"Certified results saved to: {out_json}")
+    print("-" * len(header), flush=True)
+    print(f"Primes (k>=2): {', '.join(map(str, seq_nodes))}", flush=True)
+    print(f"Steps  (k>=2): {', '.join(map(str, seq_steps))}", flush=True)
+    print(f"Certified results saved to: {out_json}", flush=True)
     return json_log
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="BitZeta Exact CP-SAT Certifier for the k-bit Prime Hypercube."
+    )
+    parser.add_argument(
+        "--mode",
+        choices=["strict", "cumulative"],
+        default="strict",
+        help="Graph mode: 'strict' (2^(k-1) <= p < 2^k) or 'cumulative' (2 <= p < 2^k).",
+    )
+    parser.add_argument(
+        "--k-max",
+        type=int,
+        default=13,
+        help="Maximum bit-width k to certify (starting from k = 2).",
+    )
+    parser.add_argument(
+        "--time-limit",
+        type=float,
+        default=30.0,
+        help="CP-SAT wall-clock time limit in seconds per open connected component.",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Number of parallel CP-SAT search workers (defaults to CPU core count).",
+    )
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    run_cpsat_campaign(k_max=13, strict=True, time_per_comp_s=30.0)
-    # run_cpsat_campaign(k_max=12, strict=False, time_per_comp_s=30.0)
+    args = parse_args()
+    run_cpsat_campaign(
+        k_max=args.k_max,
+        strict=(args.mode == "strict"),
+        time_per_comp_s=args.time_limit,
+        num_workers=args.workers,
+    )

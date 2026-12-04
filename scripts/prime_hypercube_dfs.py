@@ -137,14 +137,15 @@ def hunt_with_posa(adj_local: list, neighbors_local: list, restarts: int, seed: 
                     free_mask = adj_local[endpoint] & ~visited
                     if free_mask:
                         best_v = -1
-                        min_deg = m + 1
+                        min_score = m + 2
                         temp = free_mask
                         while temp:
                             lsb = temp & -temp
                             v = lsb.bit_length() - 1
                             rem_deg = popcount(adj_local[v] & ~visited)
-                            if rem_deg < min_deg or (rem_deg == min_deg and rng.random() < 0.45):
-                                min_deg = rem_deg
+                            score = (m + 1) if rem_deg == 0 else rem_deg
+                            if score < min_score or (score == min_score and rng.random() < 0.45):
+                                min_score = score
                                 best_v = v
                             temp ^= lsb
                         path.append(best_v)
@@ -342,14 +343,18 @@ def verify_chain(prime_path: list, k: int, is_prime: bytearray, strict: bool):
     p_min = (1 << (k - 1)) if strict else 2
     p_max = (1 << k) - 1
 
-    assert len(set(prime_path)) == len(prime_path), f"k={k}: Duplicate primes in chain!"
+    if len(set(prime_path)) != len(prime_path):
+        raise ValueError(f"k={k}: Duplicate primes in chain!")
     for p in prime_path:
-        assert p_min <= p <= p_max, f"k={k}: {p} out of range [{p_min}, {p_max}]"
-        assert is_prime[p], f"k={k}: {p} is NOT prime!"
+        if not (p_min <= p <= p_max):
+            raise ValueError(f"k={k}: {p} out of range [{p_min}, {p_max}]")
+        if not is_prime[p]:
+            raise ValueError(f"k={k}: {p} is NOT prime!")
 
     for a, b in zip(prime_path, prime_path[1:]):
         xor = a ^ b
-        assert xor > 0 and (xor & (xor - 1)) == 0, f"k={k}: {a} -> {b} flips more than 1 bit!"
+        if not (xor > 0 and (xor & (xor - 1)) == 0):
+            raise ValueError(f"k={k}: {a} -> {b} flips more than 1 bit!")
 
 
 # ==============================================================================
