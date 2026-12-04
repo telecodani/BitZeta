@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or its certified datasets, please cite it using the metadata from this file."
+type: software
+title: "BitZeta"
+abstract: "Experimental mathematics workspace investigating how binary 1-bit parity interacts with modular wheel null models, twisted logarithmic spectra, and longest simple paths in the Hamming-1 prime hypercube."
+authors:
+  - family-names: "Vrenceanu"
+    given-names: "Ioan Daniel"
+repository-code: "https://github.com/telecodani/BitZeta"
+license: MIT
+date-released: "2026-12-04"
+keywords:
+  - prime numbers
+  - binary parity
+  - Thue-Morse sequence
+  - logarithmic spectrum
+  - hypercube graphs
+  - constraint programming
