@@ -72,9 +72,9 @@ pip install -r requirements.txt scipy
     ```text
     1, 1, 0, 4, 2, 6, 4, 14, 16, 36, 50, 81, 151, 327, 369, 1096, 1465, 3794
     ```
-  - **Per-term certification provenance:**
-    - `a(1..14)`: Exhaustive enumeration (DFS / block-cut DP) + OR-Tools CP-SAT + SCIP + HiGHS MILP.
-    - `a(15..17)`: Two-engine exact certification (OR-Tools CP-SAT + HiGHS MILP).
+  - **Per-term certification provenance (strictly from committed BitZeta scripts & artifacts):**
+    - `a(1..12)`: Three-engine exact agreement (`a(1) = 0` empty range; `k = 2..9` acyclic trees via exact 2-pass BFS; `k = 2..12` via pure-Python exhaustive bitmask DFS in `scripts/prime_hypercube_dfs.py`, OR-Tools CP-SAT in `scripts/prime_hypercube_cpsat.py` / `bitzeta_cpsat_strict.json`, and 2-core HiGHS MILP in `scripts/prime_hypercube_milp.py` / `bitzeta_milp_strict.json`).
+    - `a(13..17)`: Two-engine exact certification (OR-Tools CP-SAT via `bitzeta_cpsat_strict.json` for `k = 13..16` and 2-core CP-SAT cross-check in `bitzeta_milp_strict.json` for `k = 17` + sparse 2-core HiGHS MILP in `bitzeta_milp_strict.json`).
     - `a(18) = 1466`: HiGHS MILP exact (solving both mirror twins: `t = -1` $\to$ `1466`, `t = 0` $\to$ `1367`) + independently verified `1,466`-prime witness chain. A 180 s 2-core CP-SAT cross-check gave consistent but non-closing bounds (Twin #1: best `1462` / UB `1468`; Twin #2: best `1365` / UB `1368`), so `a(18)` is not yet two-engine certified.
     - `a(19) = 3795`: HiGHS MILP exact (`~33s`, 19 lazy subtour rounds) + independently verified `3,795`-prime witness chain (single-engine upper bound so far).
   - **OEIS context:** On the identical strict $k$-bit graph, [OEIS A353738](https://oeis.org/A353738) measures longest *shortest* paths (`0, 2, 2, 1, 5, 3, 7, 5, 15, 15, 19, 24, 39, 48, 35, 64, ...`); both agree for `k = 1..9` where all components are trees and diverge at `k = 10` on the first 6-cycle. See also [A065049](https://oeis.org/A065049), [A065123](https://oeis.org/A065123), and [A065359](https://oeis.org/A065359) for base-2 prime-maze connectivity.
