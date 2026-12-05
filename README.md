@@ -91,7 +91,7 @@ pip install -r requirements.txt
   *(Per Hartley, 2002, $p = 3$ bridges only the central $t = 0$ and $t = -1$ sectors, leaving outer sectors such as $t = +1$ from `277` and $t = -2$ from `683` disconnected.)*
 - Machine-verified witness chains and solver provenance are archived in `witnesses_strict_k1_19.txt`, `bitzeta_milp_strict.json`, `bitzeta_cpsat_strict.json`, `bitzeta_cpsat_cumulative.json`, and `bitzeta_topology_audit.json`.
 
-### Frontiers A & B (Scaling Null Verification)
+### Frontiers A & B (Scaling Null Results)
 - **Frontier A ($N = 10^7$, `bitzeta_ab_scaling.json`):** The raw odd-popcount excess (`-24.75` $\sigma_\pi$) collapses under modular wheels to `-2.08` $\sigma_\pi$ (`Q = 210`), `-3.09` $\sigma_\pi$ (`Q = 30030`), and `-1.92` $\sigma_\pi$ (`Q = 510510`, `-2.42` $\sigma_{\text{Bern}}$ after filtering Fermat prime `17 = 2^4 + 1`), confirming non-monotone Coquet–Newman wheel phases rather than a super-diffusive residual.
 - **Frontier B ($N \in \{3\times 10^5, 10^6, 3\times 10^6\}$, 200-permutation Monte Carlo):** Under `Q = 30030`, family-wise permutation $p$-values across 2,200 frequencies are `p_FWE = 0.841, 0.801, 0.751` (`z_theo = 2.75, 2.84, 2.96`), matching pure random-sign noise and falsifying the post-hoc Phase 1 $\gamma \approx 44.231$ candidate (`z_theo = 1.57 -> 1.32 -> 1.08`, an $11\mathbb{Z}/13\mathbb{Z}$ sieve echo).
 

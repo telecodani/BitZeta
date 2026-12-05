@@ -1,8 +1,9 @@
-# BitZeta — Certified Exact Longest Simple Paths in the Strict k-Bit Prime Hypercube
-# Graph G_k: vertices are primes p in [2^(k-1), 2^k - 1]; edges connect p, q with popcount(p ^ q) == 1.
-# Sequence a(k) for k = 1..19 (vertex counts, companion to geodesic shortest-path OEIS A353738):
+# BitZeta — Verified Prime Witness Chains for Strict n-Digit Binary Prime Ladders (n = 1..19)
+# Lower bounds verified independently without a solver for a(2..19).
+# Optimality: a(1) = 0 trivial; a(2..12) DFS + CP-SAT + HiGHS MILP; a(13..17) CP-SAT + HiGHS MILP; a(18..19) HiGHS MILP alone.
+# Graph G_n: vertices are primes p in [2^(n-1), 2^n - 1]; edges connect p, q with popcount(p ^ q) == 1.
 # a(1..19) = 0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795
-# Format: `k: p_1, p_2, ..., p_{a(k)}`
+# Format: `n: p_1, p_2, ..., p_{a(n)}`
 
 1: (empty, no 1-bit primes)
 2: 3, 2
