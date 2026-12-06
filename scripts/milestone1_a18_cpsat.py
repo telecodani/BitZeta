@@ -5,7 +5,6 @@ import json
 import os
 import platform
 import subprocess
-import sys
 import time
 from collections import deque
 
@@ -29,15 +28,33 @@ from prime_hypercube_milp import (
     verify_local_simple_path,
 )
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(SCRIPTS_DIR)
 RESULTS_DIR = os.path.join(REPO_ROOT, "results")
+MILESTONE1_SCRIPT_PATH = os.path.join(SCRIPTS_DIR, "milestone1_a18_cpsat.py")
+MILP_SCRIPT_PATH = os.path.join(SCRIPTS_DIR, "prime_hypercube_milp.py")
 
 CALIBRATION_TARGETS = {15: 328, 16: 370, 17: 1097}
 
 
 # ==============================================================================
-# 1. HARDWARE, GIT PROVENANCE & SOLVER-FREE WITNESS HELPERS
+# 1. HARDWARE, FILE HASHES, GIT PROVENANCE & SOLVER-FREE WITNESS HELPERS
 # ==============================================================================
+def compute_file_sha256(file_path: str) -> str:
+    h = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def get_script_sha256s() -> tuple[str, str]:
+    return (
+        compute_file_sha256(MILESTONE1_SCRIPT_PATH),
+        compute_file_sha256(MILP_SCRIPT_PATH),
+    )
+
+
 def get_cpu_model() -> str:
     if os.name == "nt":
         try:
@@ -148,7 +165,7 @@ def analyze_component_invariants(
     primes: list[int],
     full_adj: list[list[int]],
 ) -> dict:
-    """
+    r"""
     Wraps `reduce_component_to_2core` from `prime_hypercube_milp.py` and extracts:
       - component_sha256 (SHA-256 of newline-separated sorted decimal prime list)
       - band_c (Hartley sector floor(A(p)/3))
@@ -240,6 +257,10 @@ def verify_p18_exhaustive_inventory(
     adj18: list[list[int]],
     comps18: list[list[int]],
     witness18: list[int],
+    git_commit: str,
+    git_dirty: bool,
+    m1_sha256: str,
+    milp_sha256: str,
 ) -> tuple[tuple[list[int], dict], tuple[list[int], dict], dict]:
     """
     Verifies exhaustive P(18, 2) component invariants against the locked Milestone 1 v2 table.
@@ -300,6 +321,7 @@ def verify_p18_exhaustive_inventory(
 
     inventory_record = {
         "n": 18,
+        "objective_mode": "none",
         "total_primes": len(primes18),
         "total_components": len(comps18),
         "twin1": {k: v for k, v in inv1.items() if k != "red"},
@@ -308,6 +330,10 @@ def verify_p18_exhaustive_inventory(
         "other_components_max_size": max_other,
         "other_components_trivially_below_1466": (max_other <= 1466),
         "witness_1466_verified_in_twin1": True,
+        "milestone1_a18_cpsat_sha256": m1_sha256,
+        "prime_hypercube_milp_sha256": milp_sha256,
+        "git_commit": git_commit,
+        "git_dirty": bool(git_dirty),
     }
     os.makedirs(RESULTS_DIR, exist_ok=True)
     with open(os.path.join(RESULTS_DIR, "m1_p18_inventory.json"), "w", encoding="utf-8") as f:
@@ -333,11 +359,14 @@ def run_2core_cpsat_target(
     is_prime: bytearray,
     inv: dict,
     target_lb: int,
+    maximize_objective: bool,
     max_time_s: float,
     num_workers: int,
     random_seed: int,
     git_commit: str,
     git_dirty: bool,
+    m1_sha256: str,
+    milp_sha256: str,
     out_json_name: str,
     witness_hint_primes: list[int] | None = None,
     symmetry_breaking: bool = True,
@@ -347,8 +376,12 @@ def run_2core_cpsat_target(
     echo_log_stdout: bool = False,
 ) -> tuple[dict, list[int] | None]:
     """
-    Wraps the audited 2-core AddCircuit CP-SAT formulation as an exact decision test
-    for `total_type2_obj >= target_lb`, writing the locked Milestone 1 JSON schema.
+    Wraps the audited 2-core AddCircuit CP-SAT formulation for `total_type2_obj >= target_lb`.
+    - When `maximize_objective=False` (`objective_mode="satisfaction"`): pure satisfaction mode
+      for FEASIBLE checks (a(n) and Step 2 hinted check), terminating on the first valid path.
+    - When `maximize_objective=True` (`objective_mode="maximize_with_target_lb"`): posts both
+      `total_type2_obj >= target_lb` and `Maximize(total_type2_obj)` ONLY on infeasibility runs
+      (a(n)+1, Step 3, Step 4) to activate objective-LP/MaxSAT dual engines and `#Bound` logging.
     """
     red = inv["red"]
     if red["is_tree"]:
@@ -414,6 +447,10 @@ def run_2core_cpsat_target(
     total_type2_obj = core_used + sum(core_arm1[u] * (s[u] + e[u]) for u in range(m))
     model.Add(total_type2_obj >= target_lb)
 
+    objective_mode = "maximize_with_target_lb" if maximize_objective else "satisfaction"
+    if maximize_objective:
+        model.Maximize(total_type2_obj)
+
     hint_used = witness_hint_primes is not None
     if hint_used:
         prime_to_loc = {primes[orig_idx]: loc_i for loc_i, orig_idx in enumerate(comp)}
@@ -450,12 +487,58 @@ def run_2core_cpsat_target(
     num_vars = len(proto.variables)
     num_constraints = len(proto.constraints)
 
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    out_path = os.path.join(RESULTS_DIR, out_json_name)
+    cpu_model_str = get_cpu_model()
+    ram_gb_val = get_ram_gb()
+    ortools_ver = getattr(ortools, "__version__", "unknown")
+    py_ver = platform.python_version()
+
+    def _build_record(status_val: str, wall_val: float, branches_val: int, conflicts_val: int) -> dict:
+        return {
+            "n": int(n_bits),
+            "band_c": int(inv["band_c"]),
+            "component_sha256": inv["component_sha256"],
+            "comp_size": int(inv["comp_size"]),
+            "core_v": int(inv["core_v"]),
+            "core_e": int(inv["core_e"]),
+            "cycles": int(inv["cycles"]),
+            "case_a_max": int(inv["case_a_max"]),
+            "case_b_max": int(inv["case_b_max"]),
+            "target_lb": int(target_lb),
+            "objective_mode": objective_mode,
+            "hint_used": bool(hint_used),
+            "symmetry_breaking": bool(symmetry_breaking),
+            "parity_constraints": bool(parity_constraints),
+            "num_vars": int(num_vars),
+            "num_constraints": int(num_constraints),
+            "solver": "ortools-cp-sat",
+            "ortools_version": ortools_ver,
+            "python_version": py_ver,
+            "cpu_model": cpu_model_str,
+            "ram_gb": ram_gb_val,
+            "num_workers": int(num_workers),
+            "random_seed": int(random_seed),
+            "max_time_s": int(round(max_time_s)),
+            "status": status_val,
+            "wall_sec": round(float(wall_val), 4),
+            "branches": int(branches_val),
+            "conflicts": int(conflicts_val),
+            "milestone1_a18_cpsat_sha256": m1_sha256,
+            "prime_hypercube_milp_sha256": milp_sha256,
+            "git_commit": git_commit,
+            "git_dirty": bool(git_dirty),
+        }
+
+    # Write pre-solve header record immediately so long runs expose provenance while RUNNING
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(_build_record("RUNNING", 0.0, 0, 0), f, indent=2)
+
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(max_time_s)
     solver.parameters.num_search_workers = int(num_workers)
     solver.parameters.random_seed = int(random_seed)
 
-    os.makedirs(RESULTS_DIR, exist_ok=True)
     log_fp = None
     if log_progress:
         log_path = os.path.join(RESULTS_DIR, log_file_name or (out_json_name.replace(".json", ".log")))
@@ -510,40 +593,12 @@ def run_2core_cpsat_target(
     else:
         raise RuntimeError(f"Unexpected CP-SAT status code: {raw_status}")
 
-    telemetry = {
-        "n": int(n_bits),
-        "band_c": int(inv["band_c"]),
-        "component_sha256": inv["component_sha256"],
-        "comp_size": int(inv["comp_size"]),
-        "core_v": int(inv["core_v"]),
-        "core_e": int(inv["core_e"]),
-        "cycles": int(inv["cycles"]),
-        "case_a_max": int(inv["case_a_max"]),
-        "case_b_max": int(inv["case_b_max"]),
-        "target_lb": int(target_lb),
-        "hint_used": bool(hint_used),
-        "symmetry_breaking": bool(symmetry_breaking),
-        "parity_constraints": bool(parity_constraints),
-        "num_vars": int(num_vars),
-        "num_constraints": int(num_constraints),
-        "solver": "ortools-cp-sat",
-        "ortools_version": getattr(ortools, "__version__", "unknown"),
-        "python_version": platform.python_version(),
-        "cpu_model": get_cpu_model(),
-        "ram_gb": get_ram_gb(),
-        "num_workers": int(num_workers),
-        "random_seed": int(random_seed),
-        "max_time_s": int(round(max_time_s)),
-        "status": status_str,
-        "wall_sec": round(float(wall_sec), 4),
-        "user_sec": round(float(solver.UserTime()), 4),
-        "branches": int(solver.NumBranches()),
-        "conflicts": int(solver.NumConflicts()),
-        "git_commit": git_commit,
-        "git_dirty": bool(git_dirty),
-    }
-
-    out_path = os.path.join(RESULTS_DIR, out_json_name)
+    telemetry = _build_record(
+        status_str,
+        wall_sec,
+        solver.NumBranches(),
+        solver.NumConflicts(),
+    )
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(telemetry, f, indent=2)
 
@@ -555,7 +610,15 @@ def run_2core_cpsat_target(
 # ==============================================================================
 def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: float, twin2_time_s: float):
     git_commit, git_dirty = get_git_provenance(require_clean=True)
-    print(f"=== MILESTONE 1 (v2) PREFLIGHT (STEPS 1-3) | commit={git_commit[:12]} | dirty={git_dirty} ===", flush=True)
+    m1_sha256, milp_sha256 = get_script_sha256s()
+    print(
+        f"=== MILESTONE 1 (v2, Round 2) PREFLIGHT (STEPS 1-3) | commit={git_commit[:12]} | dirty={git_dirty} ===",
+        flush=True,
+    )
+    print(
+        f"    milestone1_a18_cpsat_sha256={m1_sha256}\n    prime_hypercube_milp_sha256={milp_sha256}",
+        flush=True,
+    )
 
     witness_path = os.path.join(REPO_ROOT, "witnesses_strict_k1_19.txt")
     is_prime = sieve_of_eratosthenes(1 << 18)
@@ -575,7 +638,7 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
         if not cand_comps:
             raise RuntimeError(f"n={n_cal}: no component with |C| > {a_n}")
 
-        # 1a. FEASIBLE at target = a(n) on largest component (unhinted search + solver-free witness check)
+        # 1a. FEASIBLE at target = a(n) on largest component (pure satisfaction mode)
         win_comp = cand_comps[0]
         win_inv = analyze_component_invariants(win_comp, primes_n, adj_n)
         tel_feas, ext_chain = run_2core_cpsat_target(
@@ -585,11 +648,14 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
             is_prime=is_prime,
             inv=win_inv,
             target_lb=a_n,
+            maximize_objective=False,
             max_time_s=cal_time_s,
             num_workers=num_workers,
             random_seed=random_seed,
             git_commit=git_commit,
             git_dirty=git_dirty,
+            m1_sha256=m1_sha256,
+            milp_sha256=milp_sha256,
             out_json_name=f"m1_cal_n{n_cal}_band{win_inv['band_c']}_lb{a_n}_feas.json",
             witness_hint_primes=None,
             log_progress=False,
@@ -597,17 +663,21 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
         if tel_feas["status"] != "FEASIBLE" or ext_chain is None or len(ext_chain) != a_n:
             raise RuntimeError(f"Calibration FEASIBLE failed at n={n_cal}: {tel_feas}")
         print(
-            f"  [PASS] n={n_cal} target>={a_n} (band={win_inv['band_c']}, |C|={win_inv['comp_size']}, |K|={win_inv['core_v']}): "
+            f"  [PASS] n={n_cal} target>={a_n} mode={tel_feas['objective_mode']} "
+            f"(band={win_inv['band_c']}, |C|={win_inv['comp_size']}, |K|={win_inv['core_v']}, "
+            f"|E(K)|={win_inv['core_e']}, cycles={win_inv['cycles']}, "
+            f"case_a={win_inv['case_a_max']}, case_b={win_inv['case_b_max']}): "
             f"status={tel_feas['status']} (verified {len(ext_chain)}-prime witness), wall={tel_feas['wall_sec']:.2f}s, "
             f"branches={tel_feas['branches']:,d}, conflicts={tel_feas['conflicts']:,d}",
             flush=True,
         )
 
-        # 1b. INFEASIBLE at target = a(n) + 1 on EVERY component with |C_i| > a(n)
+        # 1b. INFEASIBLE at target = a(n) + 1 on EVERY component with |C_i| > a(n) (Maximize + >= target_lb)
         for rank_i, c_i in enumerate(cand_comps, 1):
             inv_i = analyze_component_invariants(c_i, primes_n, adj_n)
             if inv_i["case_a_max"] > a_n or inv_i["case_b_max"] > a_n:
                 raise RuntimeError(f"n={n_cal} comp#{rank_i}: Case A/B exceeds a(n)")
+            unsat_base = f"m1_cal_n{n_cal}_comp{rank_i}_band{inv_i['band_c']}_lb{a_n + 1}_unsat"
             tel_unsat, _ = run_2core_cpsat_target(
                 n_bits=n_cal,
                 comp=c_i,
@@ -615,19 +685,26 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
                 is_prime=is_prime,
                 inv=inv_i,
                 target_lb=a_n + 1,
+                maximize_objective=True,
                 max_time_s=cal_time_s,
                 num_workers=num_workers,
                 random_seed=random_seed,
                 git_commit=git_commit,
                 git_dirty=git_dirty,
-                out_json_name=f"m1_cal_n{n_cal}_comp{rank_i}_band{inv_i['band_c']}_lb{a_n + 1}_unsat.json",
+                m1_sha256=m1_sha256,
+                milp_sha256=milp_sha256,
+                out_json_name=f"{unsat_base}.json",
                 witness_hint_primes=None,
-                log_progress=False,
+                log_progress=True,
+                log_file_name=f"{unsat_base}.log",
             )
             if tel_unsat["status"] != "INFEASIBLE":
                 raise RuntimeError(f"Calibration INFEASIBLE failed at n={n_cal} comp#{rank_i}: {tel_unsat}")
             print(
-                f"  [PASS] n={n_cal} comp#{rank_i} target>={a_n + 1} (band={inv_i['band_c']}, |C|={inv_i['comp_size']}, |K|={inv_i['core_v']}): "
+                f"  [PASS] n={n_cal} comp#{rank_i} target>={a_n + 1} mode={tel_unsat['objective_mode']} "
+                f"(band={inv_i['band_c']}, |C|={inv_i['comp_size']}, |K|={inv_i['core_v']}, "
+                f"|E(K)|={inv_i['core_e']}, cycles={inv_i['cycles']}, "
+                f"case_a={inv_i['case_a_max']}, case_b={inv_i['case_b_max']}): "
                 f"status={tel_unsat['status']}, wall={tel_unsat['wall_sec']:.2f}s, "
                 f"branches={tel_unsat['branches']:,d}, conflicts={tel_unsat['conflicts']:,d}",
                 flush=True,
@@ -641,11 +718,11 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
     primes18, adj18 = build_k_bit_graph(18, is_prime, strict=True)
     comps18 = find_connected_components(len(primes18), adj18)
     (twin1_comp, inv1), (twin2_comp, inv2), _ = verify_p18_exhaustive_inventory(
-        primes18, adj18, comps18, witness18
+        primes18, adj18, comps18, witness18, git_commit, git_dirty, m1_sha256, milp_sha256
     )
 
     # ------------------------------------------------------------------
-    # STEP 2: Twin #1 Model-Admissibility Check (n = 18, target >= 1466, hinted)
+    # STEP 2: Twin #1 Model-Admissibility Check (n = 18, target >= 1466, hinted, pure satisfaction)
     # ------------------------------------------------------------------
     print("\n--- STEP 2: TWIN #1 MODEL-ADMISSIBILITY CHECK (n = 18, band = -1, target >= 1466, hinted) ---", flush=True)
     tel_t1_hint, ext18 = run_2core_cpsat_target(
@@ -655,11 +732,14 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
         is_prime=is_prime,
         inv=inv1,
         target_lb=1466,
+        maximize_objective=False,
         max_time_s=120.0,
         num_workers=num_workers,
         random_seed=random_seed,
         git_commit=git_commit,
         git_dirty=git_dirty,
+        m1_sha256=m1_sha256,
+        milp_sha256=milp_sha256,
         out_json_name="m1_n18_twin1_band-1_lb1466_hint_feas.json",
         witness_hint_primes=witness18,
         log_progress=True,
@@ -668,14 +748,14 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
     if tel_t1_hint["status"] != "FEASIBLE" or ext18 is None or len(ext18) != 1466:
         raise RuntimeError(f"Twin #1 >= 1466 admissibility check FAILED: {tel_t1_hint}")
     print(
-        f"  [PASS] Twin #1 (band=-1, sha256={inv1['component_sha256'][:12]}...) target>=1466 hinted: "
-        f"status={tel_t1_hint['status']}, wall={tel_t1_hint['wall_sec']:.4f}s, "
+        f"  [PASS] Twin #1 (band=-1, sha256={inv1['component_sha256'][:12]}...) target>=1466 hinted "
+        f"mode={tel_t1_hint['objective_mode']}: status={tel_t1_hint['status']}, wall={tel_t1_hint['wall_sec']:.4f}s, "
         f"vars={tel_t1_hint['num_vars']}, constraints={tel_t1_hint['num_constraints']}",
         flush=True,
     )
 
     # ------------------------------------------------------------------
-    # STEP 3: Twin #2 Infeasibility Run (n = 18, band = 0, target >= 1467)
+    # STEP 3: Twin #2 Infeasibility Run (n = 18, band = 0, target >= 1467, Maximize + >= target_lb)
     # ------------------------------------------------------------------
     print("\n--- STEP 3: TWIN #2 INFEASIBILITY RUN (n = 18, band = 0, target >= 1467) ---", flush=True)
     tel_t2_unsat, _ = run_2core_cpsat_target(
@@ -685,11 +765,14 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
         is_prime=is_prime,
         inv=inv2,
         target_lb=1467,
+        maximize_objective=True,
         max_time_s=twin2_time_s,
         num_workers=num_workers,
         random_seed=random_seed,
         git_commit=git_commit,
         git_dirty=git_dirty,
+        m1_sha256=m1_sha256,
+        milp_sha256=milp_sha256,
         out_json_name="m1_n18_twin2_band0_lb1467_unsat.json",
         witness_hint_primes=None,
         log_progress=True,
@@ -698,31 +781,38 @@ def run_preflight_steps_1_to_3(num_workers: int, random_seed: int, cal_time_s: f
     if tel_t2_unsat["status"] != "INFEASIBLE":
         raise RuntimeError(f"Twin #2 >= 1467 infeasibility check FAILED: {tel_t2_unsat}")
     print(
-        f"  [PASS] Twin #2 (band=0, sha256={inv2['component_sha256'][:12]}...) target>=1467: "
-        f"status={tel_t2_unsat['status']}, wall={tel_t2_unsat['wall_sec']:.4f}s, "
+        f"  [PASS] Twin #2 (band=0, sha256={inv2['component_sha256'][:12]}...) target>=1467 "
+        f"mode={tel_t2_unsat['objective_mode']}: status={tel_t2_unsat['status']}, wall={tel_t2_unsat['wall_sec']:.4f}s, "
         f"branches={tel_t2_unsat['branches']:,d}, conflicts={tel_t2_unsat['conflicts']:,d}",
         flush=True,
     )
 
     # Re-verify worktree remained clean after writing all results/ files
     _, post_dirty = get_git_provenance(require_clean=True)
-    print(f"\n[PREFLIGHT COMPLETE] Steps 1-3 PASSED. Worktree clean (git_dirty={post_dirty}). Ready for Step 4 audit.", flush=True)
+    print(f"\n[PREFLIGHT COMPLETE] Steps 1-3 PASSED. Worktree clean (git_dirty={post_dirty}).", flush=True)
 
 
 def run_step4_twin1_unsat(num_workers: int, random_seed: int, max_time_s: float):
     git_commit, git_dirty = get_git_provenance(require_clean=True)
+    m1_sha256, milp_sha256 = get_script_sha256s()
     print(
-        f"=== MILESTONE 1 (v2) STEP 4: TWIN #1 INFEASIBILITY (n=18, band=-1, target>=1467, max_time_s={int(max_time_s)}) ===",
+        f"=== MILESTONE 1 (v2, Round 2) STEP 4: TWIN #1 INFEASIBILITY (n=18, band=-1, target>=1467, max_time_s={int(max_time_s)}) ===",
         flush=True,
     )
-    print(f"    git_commit={git_commit} | git_dirty={git_dirty} | workers={num_workers} | seed={random_seed}", flush=True)
+    print(
+        f"    git_commit={git_commit} | git_dirty={git_dirty} | workers={num_workers} | seed={random_seed}\n"
+        f"    milestone1_a18_cpsat_sha256={m1_sha256}\n    prime_hypercube_milp_sha256={milp_sha256}",
+        flush=True,
+    )
 
     witness_path = os.path.join(REPO_ROOT, "witnesses_strict_k1_19.txt")
     witness18 = load_witness_chain_for_n(witness_path, 18)
     is_prime = sieve_of_eratosthenes(1 << 18)
     primes18, adj18 = build_k_bit_graph(18, is_prime, strict=True)
     comps18 = find_connected_components(len(primes18), adj18)
-    (twin1_comp, inv1), _, _ = verify_p18_exhaustive_inventory(primes18, adj18, comps18, witness18)
+    (twin1_comp, inv1), _, _ = verify_p18_exhaustive_inventory(
+        primes18, adj18, comps18, witness18, git_commit, git_dirty, m1_sha256, milp_sha256
+    )
 
     tel_t1_unsat, _ = run_2core_cpsat_target(
         n_bits=18,
@@ -731,11 +821,14 @@ def run_step4_twin1_unsat(num_workers: int, random_seed: int, max_time_s: float)
         is_prime=is_prime,
         inv=inv1,
         target_lb=1467,
+        maximize_objective=True,
         max_time_s=max_time_s,
         num_workers=num_workers,
         random_seed=random_seed,
         git_commit=git_commit,
         git_dirty=git_dirty,
+        m1_sha256=m1_sha256,
+        milp_sha256=milp_sha256,
         out_json_name="m1_n18_twin1_band-1_lb1467_unsat.json",
         witness_hint_primes=None,
         log_progress=True,
@@ -743,8 +836,8 @@ def run_step4_twin1_unsat(num_workers: int, random_seed: int, max_time_s: float)
         echo_log_stdout=True,
     )
     print(
-        f"\n=== STEP 4 TERMINATED: status={tel_t1_unsat['status']} | wall={tel_t1_unsat['wall_sec']:.2f}s | "
-        f"user={tel_t1_unsat['user_sec']:.2f}s | branches={tel_t1_unsat['branches']:,d} | "
+        f"\n=== STEP 4 TERMINATED: status={tel_t1_unsat['status']} | mode={tel_t1_unsat['objective_mode']} | "
+        f"wall={tel_t1_unsat['wall_sec']:.2f}s | branches={tel_t1_unsat['branches']:,d} | "
         f"conflicts={tel_t1_unsat['conflicts']:,d} ===",
         flush=True,
     )
@@ -752,7 +845,8 @@ def run_step4_twin1_unsat(num_workers: int, random_seed: int, max_time_s: float)
 
 def run_step5_highs_telemetry(time_limit_s: float = 300.0):
     git_commit, git_dirty = get_git_provenance(require_clean=True)
-    print(f"=== MILESTONE 1 (v2) STEP 5: HiGHS TELEMETRY (n = 17..19) | commit={git_commit[:12]} ===", flush=True)
+    m1_sha256, milp_sha256 = get_script_sha256s()
+    print(f"=== MILESTONE 1 (v2, Round 2) STEP 5: HiGHS TELEMETRY (n = 17..19) | commit={git_commit[:12]} ===", flush=True)
     is_prime = sieve_of_eratosthenes(1 << 19)
     records = []
 
@@ -777,30 +871,34 @@ def run_step5_highs_telemetry(time_limit_s: float = 300.0):
                 best_len = len(p_chain)
 
             rec = {
-                "n": n_bits,
-                "band_c": inv["band_c"],
+                "n": int(n_bits),
+                "band_c": int(inv["band_c"]),
                 "component_sha256": inv["component_sha256"],
-                "comp_size": inv["comp_size"],
-                "core_v": inv["core_v"],
-                "core_e": inv["core_e"],
-                "cycles": inv["cycles"],
-                "case_a_max": inv["case_a_max"],
-                "case_b_max": inv["case_b_max"],
-                "opt_or_best": res_m["opt_or_best"],
-                "exact": res_m["exact"],
-                "lazy_rounds": res_m["lazy_rounds"],
-                "wall_sec": round(res_m["wall_time_s"], 4),
+                "comp_size": int(inv["comp_size"]),
+                "core_v": int(inv["core_v"]),
+                "core_e": int(inv["core_e"]),
+                "cycles": int(inv["cycles"]),
+                "case_a_max": int(inv["case_a_max"]),
+                "case_b_max": int(inv["case_b_max"]),
+                "objective_mode": "maximize",
+                "opt_or_best": int(res_m["opt_or_best"]),
+                "exact": bool(res_m["exact"]),
+                "lazy_rounds": int(res_m["lazy_rounds"]),
+                "wall_sec": round(float(res_m["wall_time_s"]), 4),
                 "solver": "scipy.optimize.milp (HiGHS)",
                 "scipy_version": getattr(scipy, "__version__", "unknown"),
                 "python_version": platform.python_version(),
                 "cpu_model": get_cpu_model(),
                 "ram_gb": get_ram_gb(),
+                "milestone1_a18_cpsat_sha256": m1_sha256,
+                "prime_hypercube_milp_sha256": milp_sha256,
                 "git_commit": git_commit,
-                "git_dirty": git_dirty,
+                "git_dirty": bool(git_dirty),
             }
             records.append(rec)
             print(
-                f"  n={n_bits} band={rec['band_c']:+d} |C|={rec['comp_size']} |K|={rec['core_v']}: "
+                f"  n={n_bits} band={rec['band_c']:+d} |C|={rec['comp_size']} |K|={rec['core_v']} "
+                f"case_a={rec['case_a_max']} case_b={rec['case_b_max']}: "
                 f"opt={rec['opt_or_best']} exact={rec['exact']} lazy={rec['lazy_rounds']} wall={rec['wall_sec']:.2f}s",
                 flush=True,
             )
@@ -809,10 +907,13 @@ def run_step5_highs_telemetry(time_limit_s: float = 300.0):
     with open(os.path.join(RESULTS_DIR, "m1_highs_telemetry_n17_19.json"), "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2)
 
+    _, post_dirty = get_git_provenance(require_clean=True)
+    print(f"[STEP 5 COMPLETE] HiGHS telemetry saved. Worktree clean (git_dirty={post_dirty}).", flush=True)
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Milestone 1 (v2) Locked Certification Runner for a(18) = 1466."
+        description="Milestone 1 (v2, Round 2) Locked Certification Runner for a(18) = 1466."
     )
     parser.add_argument(
         "--phase",
