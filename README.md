@@ -91,14 +91,14 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
   - **Step 5 HiGHS telemetry (`results/m1_highs_telemetry_n17_19.json`):** `n = 17` (`1097`, `2.32s`), `n = 18` Twin #1 (`1466`, `8.56s`), `n = 18` Twin #2 (`1367`, `3.51s`), `n = 19` (`3795`, `32.62s`).
 
 #### Upper-Bound Corollary, `n = 15..19` Scaling Table & Conjecture
-- **Upper-bound corollary (*not yet peer-reviewed / pending expert review*; not found in the sources checked):** For all $n \ge 3$ ($p > 3$), combining **Hartley's (2002) Theorem 3.2** (conservation of the band $\lfloor A(p)/3 \rfloor$, whose edge-by-edge argument for directed prime mazes carries over directly to undirected $P(n, 2)$) with **Martin–Mauduit–Rivat's (2019) Théorème 1** (*Bull. Soc. Math. France* 147(2), 259–287, applied in base 4 to $A(p) = |p|_1^{(4)} - |p|_2^{(4)}$) yields
+- **Upper-bound corollary (*not yet peer-reviewed / pending expert review*; not found in the sources checked):** For all $n \ge 3$ ($p > 3$), combining **Hartley's (2002) Theorem 3.2** (conservation of the band $\lfloor A(p)/3 \rfloor$, whose edge-by-edge argument for directed prime mazes carries over directly to undirected $P(n, 2)$) with **Martin–Mauduit–Rivat's (2019) Théorème 1** (*Propriétés locales des chiffres des nombres premiers*, *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224; `doi:10.1017/S1474748017000044`) yields
   $$a(n) \le \text{giant component} \le \text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}}, \qquad a(n) = O\!\left(\frac{\pi_n}{\sqrt{n}}\right),$$
   where $\pi_n = \text{A036378}(n-1)$ is the count of $n$-bit primes ($n \ge 3$).
 
 | $n$ | $n$-bit Primes $\pi_n$ | Largest Band | Giant Component (% of Band) | $a(n)$ (% of Giant, % of Band) |
 |---:|---:|---:|---:|---:|
 | 15 | 1,612 | 1,023 | 727 (71%) | 328 (45% of giant, 32% of band) |
-| 16 | 3,030 | 1,396 | 987 (71%) | 370 (37% of giant, 26.5% [~27%] of band) |
+| 16 | 3,030 | 1,396 | 987 (71%) | 370 (37% of giant, 26.5% of band) |
 | 17 | 5,709 | 3,379 | 2,517 (74.5%) | 1,097 (44% of giant, 32% of band) |
 | 18 | 10,749 | 4,798 | 3,487 (73%) | 1,466 (42% of giant, 31% of band) |
 | 19 | 20,390 | 11,300 | 8,590 (76%) | 3,795 (44% of giant, 34% of band) |

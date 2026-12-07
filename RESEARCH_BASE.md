@@ -31,7 +31,7 @@ $$\text{Erdős (1950)} \to \text{Cohen–Selfridge (1975)} \to \text{Malm (1993)
 5. **Clark (2009):** Defined the fixed-width $n$-bit binary prime Hamming-1 graph $P(n, 2)$ in the OEIS, tabulating component counts (`A145667`) and component sizes (`A145668`).
 6. **Tao (2011):** Proved unconditionally that in every base $b \ge 2$, a positive proportion of primes cannot have any single base-$b$ digit modified while remaining prime.
 7. **Branicky (2022):** Computed `A353738` (maximum number of primes in a *shortest* path in $P(n, 2)$, motivated by the May 2022 FiveThirtyEight Riddler *"prime ladder"* puzzle).
-8. **A401832 (2026):** Maximum number of primes in a *simple path* in $P(n, 2)$, certified through $n = 19$.
+8. **A401832 (2026):** Maximum number of primes in a *simple path* in $P(n, 2)$, computed exactly through $n = 19$.
 
 ### Citation Check Provenance
 Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 across zbMATH, Google Scholar, OpenAlex, and Semantic Scholar: Hartley (2002) is cited only by an unreadable 2012 document, and Paulsen (2002) is cited by Hartley (2002), Brothers (2024, passing mention on a different topic), and that same unreadable 2012 document.
@@ -60,11 +60,11 @@ Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 acros
 ## 4. Upper-Bound Corollary, `n = 15..19` Table & Lower-Bound Conjecture
 
 ### Upper-Bound Corollary (*Not Yet Peer-Reviewed / Pending Expert Review*)
-In the sources checked, we did not find an explicit sublinear upper bound recorded for simple paths in $P(n, 2)$. Combining **Hartley's (2002) Theorem 3.2** with **Martin, Mauduit & Rivat's (2019) Théorème 1** (*Nombres premiers avec contraintes digitales multiples*, *Bull. Soc. Math. France* 147(2), 259–287) yields the following corollary (**not yet peer-reviewed / pending expert review**):
+In the sources checked, we did not find an explicit sublinear upper bound recorded for simple paths in $P(n, 2)$. Combining **Hartley's (2002) Theorem 3.2** with **Martin, Mauduit & Rivat's (2019) Théorème 1** (*Propriétés locales des chiffres des nombres premiers*, *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224; `doi:10.1017/S1474748017000044`) yields the following corollary (**not yet peer-reviewed / pending expert review**):
 
 - For every $n \ge 3$ ($p > 3$), any connected component of $P(n, 2)$ lies inside a single Hartley band $t(p) = \lfloor A(p)/3 \rfloor$, giving the exact chain of inequalities
   $$a(n) \le \text{giant component} \le \text{largest band}.$$
-- Writing $p$ in base $4$, each base-4 digit $d \in \{0, 1, 2, 3\}$ contributes $0, +1, -1, 0$ to $A(p)$, so $A(p) = |p|_1^{(4)} - |p|_2^{(4)}$. Applying Martin–Mauduit–Rivat (2019, Théorème 1) to the joint base-4 digit distribution among $n$-bit primes $\pi_n = \text{A036378}(n-1)$ ($p \not\equiv 0 \pmod 3$, two residue classes $3t + 1, 3t + 2$ per band, variance $n/4$) gives the asymptotic largest-band size
+- Writing $p$ in base $4$, each base-4 digit $d \in \{0, 1, 2, 3\}$ contributes $0, +1, -1, 0$ to $A(p)$. Applying Martin–Mauduit–Rivat (2019, Théorème 1) to the strongly 4-additive function $g$ with digit weights $(0, 1, -1, 0)$, which satisfies $\gcd(g(1), g(2), g(3)) = 1$, among $n$-bit primes $\pi_n = \text{A036378}(n-1)$ ($p \not\equiv 0 \pmod 3$, two residue classes $3t + 1, 3t + 2$ per band, variance $n/4$) gives the asymptotic largest-band size
   $$\text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}},$$
   and consequently $a(n) = O(\pi_n / \sqrt{n})$.
 - **Parity of $n$ (binomial band alignment):** Fixing $b_0 = b_{n-1} = 1$ ($n \ge 3$) distributes the $n - 2$ interior bits symmetrically: at **even $n$**, interior complementation maps $A \mapsto -A$, giving balanced twin bands $t \in \{-1, 0\}$ (e.g., `1,396` vs. `1,374` primes and giant components `987` vs. `907` at $n = 16$; `4,798` vs. `4,765` primes and giant components `3,487` vs. `3,427` at $n = 18$), whereas at **odd $n$**, $b_0 + b_{n-1} = 2$ centers $t = 0$ at the peak (`1,023` at $n = 15$; `3,379` at $n = 17$; `11,300` at $n = 19$).
@@ -74,7 +74,7 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 | $n$ | $n$-bit Primes $\pi_n$ | Largest Band | Giant Component (% of Band) | $a(n)$ (% of Giant, % of Band) |
 |---:|---:|---:|---:|---:|
 | 15 | 1,612 | 1,023 | 727 (71%) | 328 (45% of giant, 32% of band) |
-| 16 | 3,030 | 1,396 | 987 (71%) | 370 (37% of giant, 26.5% [~27%] of band) |
+| 16 | 3,030 | 1,396 | 987 (71%) | 370 (37% of giant, 26.5% of band) |
 | 17 | 5,709 | 3,379 | 2,517 (74.5%) | 1,097 (44% of giant, 32% of band) |
 | 18 | 10,749 | 4,798 | 3,487 (73%) | 1,466 (42% of giant, 31% of band) |
 | 19 | 20,390 | 11,300 | 8,590 (76%) | 3,795 (44% of giant, 34% of band) |
@@ -119,5 +119,5 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 - **Tao, T. (2011).** A remark on primality testing and decimal expansions. *Journal of the Australian Mathematical Society*, 91(3), 405–413. `doi:10.1017/S1446788712000043`
 - **Lemke Oliver, R. J., & Soundararajan, K. (2016).** Unexpected biases in the distribution of consecutive primes. *PNAS*, 113(31), E4446–E4454.
 - **Torquato, S., Zhang, G., & De Courcy-Ireland, M. (2018).** Uncovering multiscale order in the prime numbers via scattering. *J. Stat. Mech.*, 2018(9), 093401.
-- **Martin, B., Mauduit, C., & Rivat, J. (2019).** Nombres premiers avec contraintes digitales multiples. *Bulletin de la Société Mathématique de France*, 147(2), 259–287.
+- **Martin, B., Mauduit, C., & Rivat, J. (2019).** *Propriétés locales des chiffres des nombres premiers*. *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224. `doi:10.1017/S1474748017000044`
 - **OEIS Entries:** [A036378](https://oeis.org/A036378) (count of primes in $(2^n, 2^{n+1}]$), [A065049](https://oeis.org/A065049), [A065123](https://oeis.org/A065123), [A065359](https://oeis.org/A065359) (binary prime-maze connectivity and alternating bit sum), [A145667](https://oeis.org/A145667) & [A145668](https://oeis.org/A145668) (Clark, 2009, component counts and sizes of $P(n, 2)$), [A353738](https://oeis.org/A353738) (Branicky, 2022, longest shortest path in $P(n, 2)$), and [A401832](https://oeis.org/A401832) (longest simple path in $P(n, 2)$).
