@@ -12,7 +12,7 @@
    - Under RH: $|\pi(x) - \operatorname{Li}(x)| = O(\sqrt{x}\log x)$ and $|\psi(x) - x| = O(\sqrt{x}\log^2 x)$ (never $O(x\log x)$).
    - Lemke Oliver & Soundararajan (2016) is **conditional** on a quantitative Hardy–Littlewood $k$-tuple conjecture, with leading decay $\frac{\ln\ln x}{\ln x}$ (not $1/\ln x$).
    - Torquato et al. (2018) establishes **effective hyperuniformity** on rescaled finite windows (Bragg peaks arise from Ramanujan sums), not strict unrescaled hyperuniformity in the infinite limit.
-   - Credit Malm (1993), Paulsen (2002), Hartley (2002), and Tao (2011) for the prime-maze graph, $\chi(p)$ parity, Hartley $t(p) = \lfloor A(p)/3 \rfloor$ sectors, and $p = 3$ central-sector bridge ($t \in \{-1, 0\}$ only).
+   - Credit Erdős (1950) and Cohen & Selfridge (1975) for covering congruences on $p \pm 2^k$ (plus Dirichlet's theorem for positive-proportion isolated primes), Malm (1993) for the power-of-2-difference prime graph ($|p - q| = 2^j$, strictly containing $P(n, 2)$), Paulsen (2002, `Zbl 1160.11304`) for $\chi(p)$, Hartley (2002, Theorem 3.2, `Zbl 1090.11008`) for the $t(p) = \lfloor A(p)/3 \rfloor$ band invariant and $p = 3$ central-band bridge, Clark (2009) for $P(n, 2)$ (`A145667`), Tao (2011) for base-$b$ digit isolation, Branicky (2022) for `A353738`, and Martin–Mauduit–Rivat (2019, Théorème 1) alongside Hartley (2002, Theorem 3.2) for the $O(\pi_n/\sqrt{n})$ band-size corollary.
 4. **Null-model discipline (Frontiers A & B):** Never interpret raw binary prime bias or twisted spectral peaks as new structure without subtracting modular wheel null models ($Q = 6, 210, 30030, 510510$), checking both shifted $\sqrt{\pi}$ and Bernoulli $\sqrt{\sum q_n(1-q_n)}$ scales, and evaluating multi-trial family-wise permutation $p$-values (`p_FWE`) alongside analytical $\sigma_{\text{theo}}$.
 5. **Independent witness verification (Frontier C):** Every candidate path produced by heuristics, CP-SAT, or MILP must pass `verify_chain()` (explicit `ValueError` checks active under `python -O`), and exported witness files must pass standalone trial-division read-back (`python -O scripts/prime_hypercube_milp.py --verify-witnesses ...`).
 
@@ -20,7 +20,7 @@
 - **Frontier C strict mode ($2^{k-1} \le p < 2^k$, `k = 1..19`):**
   - Prime counts: `0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795`
   - Step counts (`k = 2..19`): `1, 1, 0, 4, 2, 6, 4, 14, 16, 36, 50, 81, 151, 327, 369, 1096, 1465, 3794`
-  - Committed certification tiers: `a(1..12)` three-engine (`DFS` + `CP-SAT` + `HiGHS`), `a(13..17)` two-engine (`CP-SAT` + `HiGHS`), `a(18..19)` `HiGHS` exact + standalone-verified witness chains (`witnesses_strict_k1_19.txt`).
+  - Committed certification tiers (`A401832`): `a(1) = 0` trivial; `a(2..12)` three methods (`DFS` + `CP-SAT` + `HiGHS`); `a(13..18)` two independent exact solvers (`HiGHS MILP` + `OR-Tools CP-SAT` on the shared audited 2-core reduction, `LRAT_status: NA`); `a(19) = 3795` `HiGHS MILP` exact (`32.62s`, `19` lazy rounds) + standalone-verified witness paths (`witnesses_strict_k1_19.txt`).
 - **Frontier C cumulative mode ($2 \le p < 2^k$, `k = 2..13`):**
   - Prime counts: `2, 4, 5, 10, 14, 20, 27, 53, 92, 146, 269, 429` (`bitzeta_cpsat_cumulative.json`).
 - **Frontiers A & B scaling null (`bitzeta_ab_scaling.json`):**
@@ -28,7 +28,7 @@
   - Frontier B ($N \le 3\times 10^6$, 200-MC): `Q = 30030` family-wise `p_FWE = 0.841, 0.801, 0.751` (pure null noise).
 
 ## Research Roadmap (Next Milestones)
-1. Close independent two-engine upper bounds for `a(18) = 1466` and `a(19) = 3795` (e.g., longer 2-core CP-SAT or SCIP/CBC cross-check).
-2. Push strict $k$-bit certification to `k >= 20` using sparse 2-core HiGHS MILP (plus block-cut decomposition if needed).
-3. Extend cumulative mode ($2 \le p < 2^k$) to `k >= 14` via `scripts/prime_hypercube_milp.py --mode cumulative`.
-4. Prepare OEIS submission drafts for the strict (`a(1..19)`) and cumulative (`k = 2..13`) longest simple-path sequences alongside `witnesses_strict_k1_19.txt`.
+1. Close an independent second-solver upper bound for `a(19) = 3795` (`a(18) = 1466` closed via Milestone 1 2-core CP-SAT in `283.94s`).
+2. Push strict $n$-bit certification to `n >= 20` using sparse 2-core HiGHS MILP (plus block-cut decomposition if needed).
+3. Extend cumulative mode ($2 \le p < 2^n$) to `n >= 14` via `scripts/prime_hypercube_milp.py --mode cumulative`.
+4. Maintain OEIS `A401832` (`n = 1..19`) and prepare cumulative (`n = 2..13`) longest simple-path documentation alongside `witnesses_strict_k1_19.txt`.

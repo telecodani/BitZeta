@@ -1,0 +1,34 @@
+{
+  "n": 18,
+  "objective_mode": "none",
+  "total_primes": 10749,
+  "total_components": 2070,
+  "twin1": {
+    "band_c": -1,
+    "component_sha256": "49005fa39e74a720eceef481f1b2ed6ae2995b3bd97cdaca9bb8837d513e3735",
+    "comp_size": 3487,
+    "core_v": 1656,
+    "core_e": 1978,
+    "cycles": 323,
+    "case_a_max": 16,
+    "case_b_max": 16
+  },
+  "twin2": {
+    "band_c": 0,
+    "component_sha256": "6817e4521120ab59b84f2c5bb2726b4b09426d03fd71997c83afe4d3a3f2802e",
+    "comp_size": 3427,
+    "core_v": 1565,
+    "core_e": 1829,
+    "cycles": 265,
+    "case_a_max": 20,
+    "case_b_max": 19
+  },
+  "other_components_count": 2068,
+  "other_components_max_size": 246,
+  "other_components_trivially_below_1466": true,
+  "witness_1466_verified_in_twin1": true,
+  "milestone1_a18_cpsat_sha256": "bcd103c53a3699c827e8f08c3b3ac38050cbee70eb2d7d92bc822462bea71175",
+  "prime_hypercube_milp_sha256": "367e3efeb613cba927eb253e5639b43989eb408b771e96c98168a676208794d4",
+  "git_commit": "f4304214b125e774b3781ac148689077fc11b887",
+  "git_dirty": false
+}
