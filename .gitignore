@@ -19,5 +19,8 @@ Thumbs.db
 *.wav
 *.png
 
+# Milestone experiment telemetry & solver logs (kept untracked so worktree stays clean)
+results/
+
 # Note: *.json is intentionally NOT ignored so certified witness chains
 # (bitzeta_*.json) remain versioned for reproducibility and OEIS verification.
