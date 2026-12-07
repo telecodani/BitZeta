@@ -8,7 +8,9 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
 - **Frontier C (Simple Paths in $P(n, 2)$ — [OEIS A401832](https://oeis.org/A401832)):** Let $P(n, 2)$ (`A145667`) denote the undirected graph whose vertices are the $n$-digit primes in base 2 ($2^{n-1} \le p < 2^n$) and whose edges connect primes differing in exactly one bit ($p \oplus q = 2^j$). Sequence **A401832** is defined as:
   > *"Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit."*
   On any connected component of $P(n, 2)$ with $E$ even-popcount and $O$ odd-popcount primes, bipartite parity alternation imposes
-  $$L_{\max} \le 2\min(E, O) + \mathbf{1}_{E \neq O},$$
+  ```math
+  L_{\max} \le 2\min(E, O) + \mathbf{1}_{E \neq O},
+  ```
   further tightened by pendant-tree reduction onto the 2-core (a simple path has at most two endpoints and therefore visits at most two degree-1 branches).
 
 ---
@@ -16,7 +18,9 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
 ## 2. Historical Timeline, Prior Art & Citation Audit (Frontier C)
 
 ### Chronological Timeline
-$$\text{Erdős (1950)} \to \text{Cohen–Selfridge (1975)} \to \text{Malm (1993)} \to \text{Paulsen \& Hartley (2002)} \to \text{Clark (2009)} \to \text{Tao (2011)} \to \text{Branicky (2022)} \to \text{A401832 (2026)}$$
+```math
+\text{Erdős (1950)} \to \text{Cohen–Selfridge (1975)} \to \text{Malm (1993)} \to \text{Paulsen \& Hartley (2002)} \to \text{Clark (2009)} \to \text{Tao (2011)} \to \text{Branicky (2022)} \to \text{A401832 (2026)}
+```
 
 1. **Erdős (1950):** Introduced covering congruences to prove the existence of an infinite arithmetic progression of odd integers never representable in the form $2^k + p$.
 2. **Cohen & Selfridge (1975):** Extended covering congruences to two-sided differences, constructing an arithmetic progression of odd numbers never of the form $p \pm 2^k$ together with an explicit 26-digit prime example; applying **Dirichlet's theorem** on primes in arithmetic progressions to their progression yields a positive proportion of primes isolated from all $p \pm 2^k$ neighbors.
@@ -24,9 +28,13 @@ $$\text{Erdős (1950)} \to \text{Cohen–Selfridge (1975)} \to \text{Malm (1993)
 4. **Paulsen (2002) & Hartley (2002):**
    - **Paulsen (2002, Prop. 1; `Zbl 1160.11304`)** studied the binary prime number maze and established the mod-2 parity invariant $\chi(p) = \mathbf{1}_{p \equiv 2 \pmod 3} \oplus (s_2(p) \bmod 2)$ on primes $p > 3$.
    - **Hartley (2002, Theorem 3.2; `Zbl 1090.11008`)** refined Paulsen's invariant to an integer-valued band invariant via the alternating binary digit sum
-     $$A(p) = \sum_{j \ge 0} (-1)^j b_j = (\#\text{ 1-bits in even positions}) - (\#\text{ 1-bits in odd positions})$$
+     ```math
+     A(p) = \sum_{j \ge 0} (-1)^j b_j = (\#\text{ 1-bits in even positions}) - (\#\text{ 1-bits in odd positions})
+     ```
      (`A065359`). Because $A(p) \equiv p \not\equiv 0 \pmod 3$ for every prime $p > 3$ and flipping a single bit changes $A(p)$ by $\pm 1$ without crossing a multiple of $3$, the **Hartley band**
-     $$t(p) = \left\lfloor \frac{A(p)}{3} \right\rfloor \in \mathbb{Z}, \qquad \chi(p) = (t(p) + 1) \bmod 2 \quad (p > 3)$$
+     ```math
+     t(p) = \left\lfloor \frac{A(p)}{3} \right\rfloor \in \mathbb{Z}, \qquad \chi(p) = (t(p) + 1) \bmod 2 \quad (p > 3)
+     ```
      is conserved across every single-bit transition on primes $p > 3$. Although Hartley stated Theorem 3.2 for directed prime mazes, the edge-by-edge argument carries over directly to the undirected graph $P(n, 2)$ for all $n \ge 3$. *(In cumulative mode $2 \le p < 2^n$, $p = 3$ satisfies $A(3) = 0$ and bridges only the two central bands $t = 0$ and $t = -1$, leaving outer bands such as $t = +1$ from `277` and $t = -2$ from `683` permanently disconnected; see `A065049`, `A065123`.)*
 5. **Clark (2009):** Defined the fixed-width $n$-bit binary prime Hamming-1 graph $P(n, 2)$ in the OEIS, tabulating component counts (`A145667`) and component sizes (`A145668`).
 6. **Tao (2011):** Proved unconditionally that in every base $b \ge 2$, a positive proportion of primes cannot have any single base-$b$ digit modified while remaining prime.
@@ -38,7 +46,7 @@ Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 acros
 
 ---
 
-## 3. Solver Provenance & Milestone 1 Telemetry (`A401832`, $n = 1..19$)
+## 3. Solver Provenance & Milestone 1 Telemetry (A401832, n = 1..19)
 
 - **Confirmed `A401832` terms (`n = 1..19`):**
   `0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795`
@@ -63,11 +71,15 @@ Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 acros
 In the sources checked, we did not find an explicit sublinear upper bound recorded for simple paths in $P(n, 2)$. Combining **Hartley's (2002) Theorem 3.2** with **Martin, Mauduit & Rivat's (2019) Théorème 1** (*Propriétés locales des chiffres des nombres premiers*, *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224; `doi:10.1017/S1474748017000044`) yields the following corollary (**not yet peer-reviewed / pending expert review**):
 
 - For every $n \ge 3$ ($p > 3$), any connected component of $P(n, 2)$ lies inside a single Hartley band $t(p) = \lfloor A(p)/3 \rfloor$, giving the exact chain of inequalities
-  $$a(n) \le \text{giant component} \le \text{largest band}.$$
-- Writing $p$ in base $4$, each base-4 digit $d \in \{0, 1, 2, 3\}$ contributes $0, +1, -1, 0$ to $A(p)$. Applying Martin–Mauduit–Rivat (2019, Théorème 1) to the strongly 4-additive function $g$ with digit weights $(0, 1, -1, 0)$, which satisfies $\gcd(g(1), g(2), g(3)) = 1$, among $n$-bit primes $\pi_n = \text{A036378}(n-1)$ ($p \not\equiv 0 \pmod 3$, two residue classes $3t + 1, 3t + 2$ per band, variance $n/4$) gives the asymptotic largest-band size
-  $$\text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}},$$
+  ```math
+  a(n) \le \text{giant component} \le \text{largest band}.
+  ```
+- Writing $p$ in base $4$, each base-4 digit $`d \in \{0, 1, 2, 3\}`$ contributes $0, +1, -1, 0$ to $A(p)$. Applying Martin–Mauduit–Rivat (2019, Théorème 1) to the strongly 4-additive function $g$ with digit weights $(0, 1, -1, 0)$, which satisfies $\gcd(g(1), g(2), g(3)) = 1$, among $n$-bit primes $\pi_n = \text{A036378}(n-1)$ ($p \not\equiv 0 \pmod 3$, two residue classes $3t + 1, 3t + 2$ per band, variance $n/4$) gives the asymptotic largest-band size
+  ```math
+  \text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}},
+  ```
   and consequently $a(n) = O(\pi_n / \sqrt{n})$.
-- **Parity of $n$ (binomial band alignment):** Fixing $b_0 = b_{n-1} = 1$ ($n \ge 3$) distributes the $n - 2$ interior bits symmetrically: at **even $n$**, interior complementation maps $A \mapsto -A$, giving balanced twin bands $t \in \{-1, 0\}$ (e.g., `1,396` vs. `1,374` primes and giant components `987` vs. `907` at $n = 16$; `4,798` vs. `4,765` primes and giant components `3,487` vs. `3,427` at $n = 18$), whereas at **odd $n$**, $b_0 + b_{n-1} = 2$ centers $t = 0$ at the peak (`1,023` at $n = 15$; `3,379` at $n = 17$; `11,300` at $n = 19$).
+- **Parity of $n$ (binomial band alignment):** Fixing $b_0 = b_{n-1} = 1$ ($n \ge 3$) distributes the $n - 2$ interior bits symmetrically: at **even $n$**, interior complementation maps $A \mapsto -A$, giving balanced twin bands $`t \in \{-1, 0\}`$ (e.g., `1,396` vs. `1,374` primes and giant components `987` vs. `907` at $n = 16$; `4,798` vs. `4,765` primes and giant components `3,487` vs. `3,427` at $n = 18$), whereas at **odd $n$**, $b_0 + b_{n-1} = 2$ centers $t = 0$ at the peak (`1,023` at $n = 15$; `3,379` at $n = 17$; `11,300` at $n = 19$).
 
 ### Confirmed `n = 15..19` Band, Giant-Component & Simple-Path Table
 
@@ -93,7 +105,7 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 
 ---
 
-## 6. Base-Case Table ($P(n, 2)$, $n = 1..7$)
+## 6. Base-Case Table (P(n, 2), n = 1..7)
 [OEIS A353738](https://oeis.org/A353738) (`OFFSET 1`, $a(1) = 0$) operates on the same graph $P(n, 2)$ ($2^{n-1} \le p < 2^n$) and counts vertices in the longest *shortest* path (maximum component diameter $+ 1$ for $n \ge 2$). [OEIS A401832](https://oeis.org/A401832) counts vertices in the longest *simple* path (`0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795` for $n = 1..19$). Both sequences agree for $n = 1..9$ (`0, 2, 2, 1, 5, 3, 7, 5, 15`), where every connected component of $P(n, 2)$ is a tree (`2-Core = 0`), and first differ at $n = 10$ (`15` in `A353738` vs. `17` in `A401832`), where the first cycle appears:
 
 | $n$ | Total Primes | Even / Odd Popcount | `A401832(n)` | Max Steps | Verified $P(n, 2)$ Structure |

@@ -70,7 +70,7 @@ pip install -r requirements.txt
 
 ## Certified Results
 
-### Frontier C — OEIS A401832 (Simple Paths in $P(n, 2)$)
+### Frontier C — OEIS A401832 (Simple Paths in P(n, 2))
 - **Definition ([OEIS A401832](https://oeis.org/A401832)):** *Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit* ($2^{n-1} \le p < 2^n$, `OFFSET 1,2`).
 - **Confirmed terms (`n = 1..19`):**
   ```text
@@ -92,7 +92,9 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
 
 #### Upper-Bound Corollary, `n = 15..19` Scaling Table & Conjecture
 - **Upper-bound corollary (*not yet peer-reviewed / pending expert review*; not found in the sources checked):** For all $n \ge 3$ ($p > 3$), combining **Hartley's (2002) Theorem 3.2** (conservation of the band $\lfloor A(p)/3 \rfloor$, whose edge-by-edge argument for directed prime mazes carries over directly to undirected $P(n, 2)$) with **Martin–Mauduit–Rivat's (2019) Théorème 1** (*Propriétés locales des chiffres des nombres premiers*, *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224; `doi:10.1017/S1474748017000044`) yields
-  $$a(n) \le \text{giant component} \le \text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}}, \qquad a(n) = O\!\left(\frac{\pi_n}{\sqrt{n}}\right),$$
+  ```math
+  a(n) \le \text{giant component} \le \text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}}, \qquad a(n) = O\!\left(\frac{\pi_n}{\sqrt{n}}\right),
+  ```
   where $\pi_n = \text{A036378}(n-1)$ is the count of $n$-bit primes ($n \ge 3$).
 
 | $n$ | $n$-bit Primes $\pi_n$ | Largest Band | Giant Component (% of Band) | $a(n)$ (% of Giant, % of Band) |
@@ -112,7 +114,7 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
   - **Paulsen (2002, `Zbl 1160.11304`)** and **Hartley (2002, Theorem 3.2, `Zbl 1090.11008`)** established the binary prime-maze parity and $\lfloor A(p)/3 \rfloor$ band invariants; **Clark (2009)** introduced $P(n, 2)$ in OEIS (`A145667`, `A145668`); **Tao (2011)** proved positive-proportion digit-isolation in every base; **Branicky (2022)** computed `A353738` (shortest paths in $P(n, 2)$, motivated by the 2022 FiveThirtyEight Riddler *"prime ladder"* puzzle; agrees with `A401832` for $n \le 9$ and first differs at $n = 10$).
 - **Citation check note:** Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 across zbMATH, Google Scholar, OpenAlex, and Semantic Scholar: Hartley (2002) is cited only by an unreadable 2012 document, and Paulsen (2002) is cited by Hartley (2002), Brothers (2024, passing mention on a different topic), and that same unreadable 2012 document.
 
-#### Cumulative Mode ($2 \le p < 2^n$, `n = 2..13`)
+#### Cumulative Mode (2 <= p < 2^n, n = 2..13)
 - Exact vertex counts in the longest simple path (`bitzeta_cpsat_cumulative.json`):
   ```text
   2, 4, 5, 10, 14, 20, 27, 53, 92, 146, 269, 429
@@ -121,7 +123,7 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
 
 ### Frontiers A & B (Scaling Null Results)
 - **Frontier A ($N = 10^7$, `bitzeta_ab_scaling.json`):** The raw odd-popcount excess (`-24.75` $\sigma_\pi$) collapses under modular wheels to `-2.08` $\sigma_\pi$ (`Q = 210`), `-3.09` $\sigma_\pi$ (`Q = 30030`), and `-1.92` $\sigma_\pi$ (`Q = 510510`, `-2.42` $\sigma_{\text{Bern}}$ after filtering Fermat prime `17 = 2^4 + 1`), confirming non-monotone Coquet–Newman wheel phases rather than a super-diffusive residual.
-- **Frontier B ($N \in \{3\times 10^5, 10^6, 3\times 10^6\}$, 200-permutation Monte Carlo):** Under `Q = 30030`, family-wise permutation $p$-values across 2,200 frequencies are `p_FWE = 0.841, 0.801, 0.751` (`z_theo = 2.75, 2.84, 2.96`), matching pure random-sign noise and falsifying the post-hoc Phase 1 $\gamma \approx 44.231$ candidate (`z_theo = 1.57 -> 1.32 -> 1.08`, an $11\mathbb{Z}/13\mathbb{Z}$ sieve echo).
+- **Frontier B ($`N \in \{3\times 10^5, 10^6, 3\times 10^6\}`$, 200-permutation Monte Carlo):** Under `Q = 30030`, family-wise permutation $p$-values across 2,200 frequencies are `p_FWE = 0.841, 0.801, 0.751` (`z_theo = 2.75, 2.84, 2.96`), matching pure random-sign noise and falsifying the post-hoc Phase 1 $\gamma \approx 44.231$ candidate (`z_theo = 1.57 -> 1.32 -> 1.08`, an $11\mathbb{Z}/13\mathbb{Z}$ sieve echo).
 
 ## License
 Released under the [MIT License](LICENSE). Copyright (c) 2026 Ioan Daniel Vrenceanu.
