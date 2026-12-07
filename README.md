@@ -2,7 +2,7 @@
 
 > **BitZeta** — Experimental number theory at the intersection of binary prime parity, logarithmic spectra, and Hamming-1 prime graphs.
 
-**BitZeta** is an experimental mathematics workspace investigating how the binary representation of prime numbers interacts with their multiplicative and spectral structure. Anchored in the parity of binary 1-bits ($s_2(p)$), it connects two research tracks:
+**BitZeta** is an experimental mathematics workspace investigating how the binary representation of prime numbers interacts with their multiplicative and spectral structure. Anchored in the parity of binary 1-bits ($`s_2(p)`$), it connects two research tracks:
 
 - **Analytic & Spectral (Frontiers A & B):** Isolating the Thue–Morse parity bias in primes by subtracting modular wheel null models ($Q = \prod p_i$) to test whether residuals exceed null random-walk scales, alongside analyzing a logarithmic Riemann-type spectrum twisted by $(-1)^{s_2(n)}$ against 200-permutation family-wise Monte Carlo controls.
 - **Combinatorial & Graph-Theoretic (Frontier C — OEIS A401832):** Computing and certifying **A401832** (*"Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit"*) on the $n$-bit binary prime Hamming-1 graph $P(n, 2)$ (`A145667`), combining Pósa rotations, bipartite parity bounds, Hartley band decompositions, OR-Tools CP-SAT, and sparse 2-core HiGHS MILP.
@@ -91,10 +91,10 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
   - **Step 5 HiGHS telemetry (`results/m1_highs_telemetry_n17_19.json`):** `n = 17` (`1097`, `2.32s`), `n = 18` Twin #1 (`1466`, `8.56s`), `n = 18` Twin #2 (`1367`, `3.51s`), `n = 19` (`3795`, `32.62s`).
 
 #### Upper-Bound Corollary, `n = 15..19` Scaling Table & Conjecture
-- **Upper-bound corollary (*not yet peer-reviewed / pending expert review*; not found in the sources checked):** For all $n \ge 3$ ($p > 3$), combining **Hartley's (2002) Theorem 3.2** (conservation of the band $\lfloor A(p)/3 \rfloor$, whose edge-by-edge argument for directed prime mazes carries over directly to undirected $P(n, 2)$) with **Martin–Mauduit–Rivat's (2019) Théorème 1** (*Propriétés locales des chiffres des nombres premiers*, *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224; `doi:10.1017/S1474748017000044`) yields
-  ```math
-  a(n) \le \text{giant component} \le \text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}}, \qquad a(n) = O\!\left(\frac{\pi_n}{\sqrt{n}}\right),
-  ```
+- **Upper-bound corollary (*not yet peer-reviewed / pending expert review*; not found in the sources checked):** For all $n \ge 3$ ($p > 3$), combining **Hartley's (2002) Theorem 3.2** (conservation of the band $\lfloor A(p)/3 \rfloor$, whose edge-by-edge argument for directed prime mazes carries over directly to undirected $`P(n, 2)`$) with **Martin–Mauduit–Rivat's (2019) Théorème 1** (*Propriétés locales des chiffres des nombres premiers*, *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224; `doi:10.1017/S1474748017000044`) yields
+
+  $`a(n) \le \text{giant component} \le \text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}}, \qquad a(n) = O\!\left(\frac{\pi_n}{\sqrt{n}}\right),`$
+
   where $\pi_n = \text{A036378}(n-1)$ is the count of $n$-bit primes ($n \ge 3$).
 
 | $n$ | $n$-bit Primes $\pi_n$ | Largest Band | Giant Component (% of Band) | $a(n)$ (% of Giant, % of Band) |
@@ -110,7 +110,7 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
 #### Historical Timeline & Literature Provenance
 - **Chronology:** Erdős (1950) $\to$ Cohen–Selfridge (1975) $\to$ Malm (1993) $\to$ Paulsen & Hartley (2002) $\to$ Clark (2009) $\to$ Tao (2011) $\to$ Branicky (2022) $\to$ A401832 (2026).
   - **Erdős (1950)** introduced covering congruences for $2^k + p$; **Cohen & Selfridge (1975)** constructed an arithmetic progression of odd integers never of the form $p \pm 2^k$ (plus an explicit 26-digit prime), and **Dirichlet's theorem** applied to their progression gives a positive proportion of isolated primes.
-  - **Malm (1993)** studied the power-of-2-difference prime graph ($|p - q| = 2^j$, which allows carries such as $127 \to 131$ and strictly contains $P(n, 2)$) and proved it has infinitely many isolated vertices (he did not study $P(n, 2)$).
+  - **Malm (1993)** studied the power-of-2-difference prime graph ($|p - q| = 2^j$, which allows carries such as $127 \to 131$ and strictly contains $`P(n, 2)`$) and proved it has infinitely many isolated vertices (he did not study $`P(n, 2)`$).
   - **Paulsen (2002, `Zbl 1160.11304`)** and **Hartley (2002, Theorem 3.2, `Zbl 1090.11008`)** established the binary prime-maze parity and $\lfloor A(p)/3 \rfloor$ band invariants; **Clark (2009)** introduced $P(n, 2)$ in OEIS (`A145667`, `A145668`); **Tao (2011)** proved positive-proportion digit-isolation in every base; **Branicky (2022)** computed `A353738` (shortest paths in $P(n, 2)$, motivated by the 2022 FiveThirtyEight Riddler *"prime ladder"* puzzle; agrees with `A401832` for $n \le 9$ and first differs at $n = 10$).
 - **Citation check note:** Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 across zbMATH, Google Scholar, OpenAlex, and Semantic Scholar: Hartley (2002) is cited only by an unreadable 2012 document, and Paulsen (2002) is cited by Hartley (2002), Brothers (2024, passing mention on a different topic), and that same unreadable 2012 document.
 
@@ -119,7 +119,7 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
   ```text
   2, 4, 5, 10, 14, 20, 27, 53, 92, 146, 269, 429
   ```
-  *(Per Hartley, 2002, $p = 3$ bridges only the central $t = 0$ and $t = -1$ bands, leaving outer bands such as $t = +1$ from `277` and $t = -2$ from `683` disconnected.)*
+  *(Per Hartley, 2002, $`p = 3`$ bridges only the central $`t = 0`$ and $`t = -1`$ bands, leaving outer bands such as $`t = +1`$ from `277` and $`t = -2`$ from `683` disconnected.)*
 
 ### Frontiers A & B (Scaling Null Results)
 - **Frontier A ($N = 10^7$, `bitzeta_ab_scaling.json`):** The raw odd-popcount excess (`-24.75` $\sigma_\pi$) collapses under modular wheels to `-2.08` $\sigma_\pi$ (`Q = 210`), `-3.09` $\sigma_\pi$ (`Q = 30030`), and `-1.92` $\sigma_\pi$ (`Q = 510510`, `-2.42` $\sigma_{\text{Bern}}$ after filtering Fermat prime `17 = 2^4 + 1`), confirming non-monotone Coquet–Newman wheel phases rather than a super-diffusive residual.

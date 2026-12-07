@@ -7,10 +7,11 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
 - **Frontier B (Twisted Logarithmic Spectrum):** Riemann's explicit formula decomposes $\psi(x)$ into harmonic waves over $\ln n$ at the zeta zero frequencies $\gamma_k$. Twisting the modularly centered von Mangoldt residual by $(-1)^{s_2(n)}$ leaves the classical Dirichlet $L$-function framework; we test whether any spectral peaks survive above family-wise Monte Carlo permutation noise and grow systematically with $N$.
 - **Frontier C (Simple Paths in $P(n, 2)$ — [OEIS A401832](https://oeis.org/A401832)):** Let $P(n, 2)$ (`A145667`) denote the undirected graph whose vertices are the $n$-digit primes in base 2 ($2^{n-1} \le p < 2^n$) and whose edges connect primes differing in exactly one bit ($p \oplus q = 2^j$). Sequence **A401832** is defined as:
   > *"Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit."*
+
   On any connected component of $P(n, 2)$ with $E$ even-popcount and $O$ odd-popcount primes, bipartite parity alternation imposes
-  ```math
-  L_{\max} \le 2\min(E, O) + \mathbf{1}_{E \neq O},
-  ```
+
+  $`L_{\max} \le 2\min(E, O) + \mathbf{1}_{E \neq O},`$
+
   further tightened by pendant-tree reduction onto the 2-core (a simple path has at most two endpoints and therefore visits at most two degree-1 branches).
 
 ---
@@ -24,18 +25,18 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
 
 1. **Erdős (1950):** Introduced covering congruences to prove the existence of an infinite arithmetic progression of odd integers never representable in the form $2^k + p$.
 2. **Cohen & Selfridge (1975):** Extended covering congruences to two-sided differences, constructing an arithmetic progression of odd numbers never of the form $p \pm 2^k$ together with an explicit 26-digit prime example; applying **Dirichlet's theorem** on primes in arithmetic progressions to their progression yields a positive proportion of primes isolated from all $p \pm 2^k$ neighbors.
-3. **Malm (1993):** Studied the **power-of-2-difference graph** on primes (connecting $p$ and $q$ whenever $|p - q| = 2^j$, which allows binary carries such as $127 \to 131$ and therefore strictly contains $P(n, 2)$; Malm did not study $P(n, 2)$) and proved that it has infinitely many isolated vertices.
+3. **Malm (1993):** Studied the **power-of-2-difference graph** on primes (connecting $p$ and $q$ whenever $|p - q| = 2^j$, which allows binary carries such as $127 \to 131$ and therefore strictly contains $P(n, 2)$; Malm did not study $`P(n, 2)`$) and proved that it has infinitely many isolated vertices.
 4. **Paulsen (2002) & Hartley (2002):**
    - **Paulsen (2002, Prop. 1; `Zbl 1160.11304`)** studied the binary prime number maze and established the mod-2 parity invariant $\chi(p) = \mathbf{1}_{p \equiv 2 \pmod 3} \oplus (s_2(p) \bmod 2)$ on primes $p > 3$.
    - **Hartley (2002, Theorem 3.2; `Zbl 1090.11008`)** refined Paulsen's invariant to an integer-valued band invariant via the alternating binary digit sum
-     ```math
-     A(p) = \sum_{j \ge 0} (-1)^j b_j = (\#\text{ 1-bits in even positions}) - (\#\text{ 1-bits in odd positions})
-     ```
+
+     $`A(p) = \sum_{j \ge 0} (-1)^j b_j = (\#\text{ 1-bits in even positions}) - (\#\text{ 1-bits in odd positions})`$
+
      (`A065359`). Because $A(p) \equiv p \not\equiv 0 \pmod 3$ for every prime $p > 3$ and flipping a single bit changes $A(p)$ by $\pm 1$ without crossing a multiple of $3$, the **Hartley band**
-     ```math
-     t(p) = \left\lfloor \frac{A(p)}{3} \right\rfloor \in \mathbb{Z}, \qquad \chi(p) = (t(p) + 1) \bmod 2 \quad (p > 3)
-     ```
-     is conserved across every single-bit transition on primes $p > 3$. Although Hartley stated Theorem 3.2 for directed prime mazes, the edge-by-edge argument carries over directly to the undirected graph $P(n, 2)$ for all $n \ge 3$. *(In cumulative mode $2 \le p < 2^n$, $p = 3$ satisfies $A(3) = 0$ and bridges only the two central bands $t = 0$ and $t = -1$, leaving outer bands such as $t = +1$ from `277` and $t = -2$ from `683` permanently disconnected; see `A065049`, `A065123`.)*
+
+     $`t(p) = \left\lfloor \frac{A(p)}{3} \right\rfloor \in \mathbb{Z}, \qquad \chi(p) = (t(p) + 1) \bmod 2 \quad (p > 3)`$
+
+     is conserved across every single-bit transition on primes $p > 3$. Although Hartley stated Theorem 3.2 for directed prime mazes, the edge-by-edge argument carries over directly to the undirected graph $P(n, 2)$ for all $n \ge 3$. *(In cumulative mode $`2 \le p < 2^n`$, $`p = 3`$ satisfies $`A(3) = 0`$ and bridges only the two central bands $`t = 0`$ and $`t = -1`$, leaving outer bands such as $`t = +1`$ from `277` and $`t = -2`$ from `683` permanently disconnected; see `A065049`, `A065123`.)*
 5. **Clark (2009):** Defined the fixed-width $n$-bit binary prime Hamming-1 graph $P(n, 2)$ in the OEIS, tabulating component counts (`A145667`) and component sizes (`A145668`).
 6. **Tao (2011):** Proved unconditionally that in every base $b \ge 2$, a positive proportion of primes cannot have any single base-$b$ digit modified while remaining prime.
 7. **Branicky (2022):** Computed `A353738` (maximum number of primes in a *shortest* path in $P(n, 2)$, motivated by the May 2022 FiveThirtyEight Riddler *"prime ladder"* puzzle).
@@ -50,7 +51,7 @@ Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 acros
 
 - **Confirmed `A401832` terms (`n = 1..19`):**
   `0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795`
-  *(Step counts for `n = 2..19`: `1, 1, 0, 4, 2, 6, 4, 14, 16, 36, 50, 81, 151, 327, 369, 1096, 1465, 3794`; cumulative mode $2 \le p < 2^n$ for `n = 2..13`: `2, 4, 5, 10, 14, 20, 27, 53, 92, 146, 269, 429`.)*
+  *(Step counts for `n = 2..19`: `1, 1, 0, 4, 2, 6, 4, 14, 16, 36, 50, 81, 151, 327, 369, 1096, 1465, 3794`; cumulative mode $`2 \le p < 2^n`$ for `n = 2..13`: `2, 4, 5, 10, 14, 20, 27, 53, 92, 146, 269, 429`.)*
 - **Lower bounds (`a(2..19)`):** Verified independently without any solver via standalone trial-division, bit-width, uniqueness, and Hamming-1 checks on the explicit witness paths in `witnesses_strict_k1_19.txt`.
 - **Upper-bound optimality provenance:**
   - **`a(1) = 0`:** Trivial (no 1-bit primes).
@@ -71,13 +72,13 @@ Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 acros
 In the sources checked, we did not find an explicit sublinear upper bound recorded for simple paths in $P(n, 2)$. Combining **Hartley's (2002) Theorem 3.2** with **Martin, Mauduit & Rivat's (2019) Théorème 1** (*Propriétés locales des chiffres des nombres premiers*, *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224; `doi:10.1017/S1474748017000044`) yields the following corollary (**not yet peer-reviewed / pending expert review**):
 
 - For every $n \ge 3$ ($p > 3$), any connected component of $P(n, 2)$ lies inside a single Hartley band $t(p) = \lfloor A(p)/3 \rfloor$, giving the exact chain of inequalities
-  ```math
-  a(n) \le \text{giant component} \le \text{largest band}.
-  ```
+
+  $`a(n) \le \text{giant component} \le \text{largest band}.`$
+
 - Writing $p$ in base $4$, each base-4 digit $`d \in \{0, 1, 2, 3\}`$ contributes $0, +1, -1, 0$ to $A(p)$. Applying Martin–Mauduit–Rivat (2019, Théorème 1) to the strongly 4-additive function $g$ with digit weights $(0, 1, -1, 0)$, which satisfies $\gcd(g(1), g(2), g(3)) = 1$, among $n$-bit primes $\pi_n = \text{A036378}(n-1)$ ($p \not\equiv 0 \pmod 3$, two residue classes $3t + 1, 3t + 2$ per band, variance $n/4$) gives the asymptotic largest-band size
-  ```math
-  \text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}},
-  ```
+
+  $`\text{largest band} \sim \sqrt{\frac{18}{\pi}} \, \frac{\pi_n}{\sqrt{n}} \approx 2.39 \, \frac{\pi_n}{\sqrt{n}},`$
+
   and consequently $a(n) = O(\pi_n / \sqrt{n})$.
 - **Parity of $n$ (binomial band alignment):** Fixing $b_0 = b_{n-1} = 1$ ($n \ge 3$) distributes the $n - 2$ interior bits symmetrically: at **even $n$**, interior complementation maps $A \mapsto -A$, giving balanced twin bands $`t \in \{-1, 0\}`$ (e.g., `1,396` vs. `1,374` primes and giant components `987` vs. `907` at $n = 16$; `4,798` vs. `4,765` primes and giant components `3,487` vs. `3,427` at $n = 18$), whereas at **odd $n$**, $b_0 + b_{n-1} = 2$ centers $t = 0$ at the peak (`1,023` at $n = 15$; `3,379` at $n = 17$; `11,300` at $n = 19$).
 
@@ -98,7 +99,7 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 ---
 
 ## 5. Mathematical Precision & Methodological Safeguards
-- **Independence from the Riemann Hypothesis:** All computational experiments and combinatorics in this repository hold unconditionally and independently of the status of the Riemann Hypothesis (under RH, the classical prime-counting error bounds are $|\pi(x) - \operatorname{Li}(x)| = O(\sqrt{x}\log x)$ and $|\psi(x) - x| = O(\sqrt{x}\log^2 x)$).
+- **Independence from the Riemann Hypothesis:** All computational experiments and combinatorics in this repository hold unconditionally and independently of the status of the Riemann Hypothesis (under RH, the classical prime-counting error bounds are $|\pi(x) - \mathrm{Li}(x)| = O(\sqrt{x}\log x)$ and $`|\psi(x) - x| = O(\sqrt{x}\log^2 x)`$).
 - **Prime residue transition biases:** Lemke Oliver & Soundararajan (2016) is conditional on a quantitative Hardy–Littlewood $k$-tuple conjecture, with leading asymptotic decay $\frac{\ln\ln x}{\ln x}$.
 - **Prime diffraction & hyperuniformity:** Torquato, Zhang & De Courcy-Ireland (2018) establishes effective hyperuniformity on rescaled finite windows, where Bragg-like peaks arise arithmetically from Ramanujan sums.
 - **Null-model discipline:** Modular wheel models ($Q = 6, 210, 30030, 510510$) must be subtracted and tested against Monte Carlo permutation controls and null random-walk scales before interpreting finite-sample binary prime bias or twisted logarithmic spectra.
@@ -132,4 +133,4 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 - **Lemke Oliver, R. J., & Soundararajan, K. (2016).** Unexpected biases in the distribution of consecutive primes. *PNAS*, 113(31), E4446–E4454.
 - **Torquato, S., Zhang, G., & De Courcy-Ireland, M. (2018).** Uncovering multiscale order in the prime numbers via scattering. *J. Stat. Mech.*, 2018(9), 093401.
 - **Martin, B., Mauduit, C., & Rivat, J. (2019).** *Propriétés locales des chiffres des nombres premiers*. *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224. `doi:10.1017/S1474748017000044`
-- **OEIS Entries:** [A036378](https://oeis.org/A036378) (count of primes in $(2^n, 2^{n+1}]$), [A065049](https://oeis.org/A065049), [A065123](https://oeis.org/A065123), [A065359](https://oeis.org/A065359) (binary prime-maze connectivity and alternating bit sum), [A145667](https://oeis.org/A145667) & [A145668](https://oeis.org/A145668) (Clark, 2009, component counts and sizes of $P(n, 2)$), [A353738](https://oeis.org/A353738) (Branicky, 2022, longest shortest path in $P(n, 2)$), and [A401832](https://oeis.org/A401832) (longest simple path in $P(n, 2)$).
+- **OEIS Entries:** [A036378](https://oeis.org/A036378) (count of primes in $(2^n, 2^{n+1}]$), [A065049](https://oeis.org/A065049), [A065123](https://oeis.org/A065123), [A065359](https://oeis.org/A065359) (binary prime-maze connectivity and alternating bit sum), [A145667](https://oeis.org/A145667) & [A145668](https://oeis.org/A145668) (Clark, 2009, component counts and sizes of $`P(n, 2)`$), [A353738](https://oeis.org/A353738) (Branicky, 2022, longest shortest path in $`P(n, 2)`$), and [A401832](https://oeis.org/A401832) (longest simple path in $`P(n, 2)`$).
