@@ -93,7 +93,7 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 | 19 | 20,390 | 11,300 | 8,590 (76%) | 3,795 (44% of giant, 34% of band) |
 
 ### Lower-Bound Conjecture & Erdős–Rényi Heuristic
-- **Conjecture (not found in the sources checked):** $a(n)$ remains a fixed positive fraction of the largest band as $n \to \infty$ (empirically ~27–34% across $n = 15..19$).
+- **Conjecture (not found in the sources checked):** $a(n)$ remains a fixed positive fraction of the largest band as $n \to \infty$ (empirically 26.5–33.6% across $n = 15..19$).
 - **Heuristic giant-share model & prime-pairs barrier:** Treating prime survival inside the largest band via an Erdős–Rényi mean-degree match predicts a giant component containing ~70–75% of the band versus 71–76% observed for $n = 15..19$. This comparison is strictly a **heuristic** (not a proof), consistent with Hartley's (2002) remark expecting no further algebraic obstruction beyond the bands; proving any unconditional positive-fraction lower bound encounters the classical prime-pairs barrier for $(p, p \pm 2^k)$.
 
 ---

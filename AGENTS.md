@@ -7,7 +7,7 @@
 
 ## Mandatory Scientific Rigor Rules
 1. **Double verification:** Every mathematical claim, upper bound, sequence term, or witness path must be verified computationally (and by hand on small base cases), and every provenance claim in docs must match scripts and artifacts actually committed in this repository.
-2. **Do not assume unverified premises:** Do NOT assume the Riemann Hypothesis is proven. All experiments in this repository are valid independently of the status of RH.
+2. **Do not assume unverified premises:** Do not use the Riemann Hypothesis or any other conjecture as a premise. All experiments in this repository are valid independently of the status of RH.
 3. **Exact known bounds and citations:**
    - Under RH: $|\pi(x) - \mathrm{Li}(x)| = O(\sqrt{x}\log x)$ and $|\psi(x) - x| = O(\sqrt{x}\log^2 x)$ (never $O(x\log x)$).
    - Lemke Oliver & Soundararajan (2016) is **conditional** on a quantitative Hardy–Littlewood $k$-tuple conjecture, with leading decay $\frac{\ln\ln x}{\ln x}$ (not $1/\ln x$).
@@ -30,5 +30,4 @@
 ## Research Roadmap (Next Milestones)
 1. Close an independent second-solver upper bound for `a(19) = 3795` (`a(18) = 1466` closed via Milestone 1 2-core CP-SAT in `283.94s`).
 2. Push strict $n$-bit certification to `n >= 20` using sparse 2-core HiGHS MILP (plus block-cut decomposition if needed).
-3. Extend cumulative mode ($2 \le p < 2^n$) to `n >= 14` via `scripts/prime_hypercube_milp.py --mode cumulative`.
-4. Maintain OEIS `A401832` (`n = 1..19`) and prepare cumulative (`n = 2..13`) longest simple-path documentation alongside `witnesses_strict_k1_19.txt`.
+3. Maintain OEIS `A401832` (`n = 1..19`) alongside `witnesses_strict_k1_19.txt`.

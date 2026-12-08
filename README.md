@@ -105,7 +105,7 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
 | 18 | 10,749 | 4,798 | 3,487 (73%) | 1,466 (42% of giant, 31% of band) |
 | 19 | 20,390 | 11,300 | 8,590 (76%) | 3,795 (44% of giant, 34% of band) |
 
-- **Lower-bound Conjecture & Erdős–Rényi heuristic:** We state strictly as a **Conjecture** (not found in the sources checked) that $a(n)$ remains a fixed positive fraction of the largest band as $n \to \infty$ (empirically ~27–34% for $n = 15..19$). An Erdős–Rényi random-graph comparison predicts a giant-component share of ~70–75% of the largest band versus 71–76% observed, which we record strictly as a **heuristic** (not a proof), alongside Hartley's remark expecting no further invariant beyond the bands; proving an unconditional lower bound encounters the prime-pairs barrier $(p, p \pm 2^k)$.
+- **Lower-bound Conjecture & Erdős–Rényi heuristic:** We state strictly as a **Conjecture** (not found in the sources checked) that $a(n)$ remains a fixed positive fraction of the largest band as $n \to \infty$ (empirically 26.5–33.6% for $n = 15..19$). An Erdős–Rényi random-graph comparison predicts a giant-component share of ~70–75% of the largest band versus 71–76% observed, which we record strictly as a **heuristic** (not a proof), alongside Hartley's remark expecting no further invariant beyond the bands; proving an unconditional lower bound encounters the prime-pairs barrier $(p, p \pm 2^k)$.
 
 #### Historical Timeline & Literature Provenance
 - **Chronology:** Erdős (1950) $\to$ Cohen–Selfridge (1975) $\to$ Malm (1993) $\to$ Paulsen & Hartley (2002) $\to$ Clark (2009) $\to$ Tao (2011) $\to$ Branicky (2022) $\to$ A401832 (2026).
