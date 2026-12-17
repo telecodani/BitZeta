@@ -5,7 +5,7 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
 
 - **Frontier A (Fractal Thue–Morse Bias / Shevelev–Newman):** Mauduit & Rivat (2010) proved asymptotic equidistribution between primes with even and odd binary popcount $s_2(p)$. In finite cumulative sums, odd-popcount primes dominate because multiples of $3$ exhibit an even-popcount bias of order $x^{\ln 3 / \ln 4} \approx x^{0.7925}$ (Newman, 1969), and primes avoid multiples of $3$. We test how the residual $R_Q(x)$ behaves relative to null random-walk scales once modular wheel filters $Q = \prod p_i$ are subtracted.
 - **Frontier B (Twisted Logarithmic Spectrum):** Riemann's explicit formula decomposes $\psi(x)$ into harmonic waves over $\ln n$ at the zeta zero frequencies $\gamma_k$. Twisting the modularly centered von Mangoldt residual by $(-1)^{s_2(n)}$ leaves the classical Dirichlet $L$-function framework; we test whether any spectral peaks survive above family-wise Monte Carlo permutation noise and grow systematically with $N$.
-- **Frontier C (Simple Paths in $P(n, 2)$ — [OEIS A401832](https://oeis.org/A401832)):** Let $P(n, 2)$ (`A145667`) denote the undirected graph whose vertices are the $n$-digit primes in base 2 ($2^{n-1} \le p < 2^n$) and whose edges connect primes differing in exactly one bit ($p \oplus q = 2^j$). Sequence **A401832** is defined as:
+- **Frontier C (Simple Paths in $`P(n, 2)`$):** Let $P(n, 2)$ (`A145667`) denote the undirected graph whose vertices are the $n$-digit primes in base 2 ($2^{n-1} \le p < 2^n$) and whose edges connect primes differing in exactly one bit ($p \oplus q = 2^j$). The sequence $a(n)$ is defined as:
   > *"Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit."*
 
   On any connected component of $P(n, 2)$ with $E$ even-popcount and $O$ odd-popcount primes, bipartite parity alternation imposes
@@ -20,7 +20,7 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
 
 ### Chronological Timeline
 ```math
-\text{Erdős (1950)} \to \text{Cohen–Selfridge (1975)} \to \text{Malm (1993)} \to \text{Paulsen \& Hartley (2002)} \to \text{Clark (2009)} \to \text{Tao (2011)} \to \text{Branicky (2022)} \to \text{A401832 (2026)}
+\text{Erdős (1950)} \to \text{Cohen–Selfridge (1975)} \to \text{Malm (1993)} \to \text{Paulsen \& Hartley (2002)} \to \text{Clark (2009)} \to \text{Tao (2011)} \to \text{Branicky (2022)} \to \text{BitZeta (2026)}
 ```
 
 1. **Erdős (1950):** Introduced covering congruences to prove the existence of an infinite arithmetic progression of odd integers never representable in the form $2^k + p$.
@@ -40,16 +40,16 @@ Primality is base-independent, yet writing primes in base 2 exposes a structural
 5. **Clark (2009):** Defined the fixed-width $n$-bit binary prime Hamming-1 graph $P(n, 2)$ in the OEIS, tabulating component counts (`A145667`) and component sizes (`A145668`).
 6. **Tao (2011):** Proved unconditionally that in every base $b \ge 2$, a positive proportion of primes cannot have any single base-$b$ digit modified while remaining prime.
 7. **Branicky (2022):** Computed `A353738` (maximum number of primes in a *shortest* path in $P(n, 2)$, motivated by the May 2022 FiveThirtyEight Riddler *"prime ladder"* puzzle).
-8. **A401832 (2026):** Maximum number of primes in a *simple path* in $P(n, 2)$, computed exactly through $n = 19$.
+8. **BitZeta (2026):** Maximum number of primes $a(n)$ in a *simple path* in $P(n, 2)$, computed exactly through $n = 19$.
 
 ### Citation Check Provenance
 Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 across zbMATH, Google Scholar, OpenAlex, and Semantic Scholar: Hartley (2002) is cited only by an unreadable 2012 document, and Paulsen (2002) is cited by Hartley (2002), Brothers (2024, passing mention on a different topic), and that same unreadable 2012 document.
 
 ---
 
-## 3. Solver Provenance & Milestone 1 Telemetry (A401832, n = 1..19)
+## 3. Solver Provenance & Milestone 1 Telemetry (a(n), n = 1..19)
 
-- **Confirmed `A401832` terms (`n = 1..19`):**
+- **Confirmed `a(n)` terms (`n = 1..19`):**
   `0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795`
   *(Step counts for `n = 2..19`: `1, 1, 0, 4, 2, 6, 4, 14, 16, 36, 50, 81, 151, 327, 369, 1096, 1465, 3794`; cumulative mode $`2 \le p < 2^n`$ for `n = 2..13`: `2, 4, 5, 10, 14, 20, 27, 53, 92, 146, 269, 429`.)*
 - **Lower bounds (`a(2..19)`):** Verified independently without any solver via standalone trial-division, bit-width, uniqueness, and Hamming-1 checks on the explicit witness paths in `witnesses_strict_k1_19.txt`.
@@ -107,9 +107,9 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 ---
 
 ## 6. Base-Case Table (P(n, 2), n = 1..7)
-[OEIS A353738](https://oeis.org/A353738) (`OFFSET 1`, $a(1) = 0$) operates on the same graph $P(n, 2)$ ($2^{n-1} \le p < 2^n$) and counts vertices in the longest *shortest* path (maximum component diameter $+ 1$ for $n \ge 2$). [OEIS A401832](https://oeis.org/A401832) counts vertices in the longest *simple* path (`0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795` for $n = 1..19$). Both sequences agree for $n = 1..9$ (`0, 2, 2, 1, 5, 3, 7, 5, 15`), where every connected component of $P(n, 2)$ is a tree (`2-Core = 0`), and first differ at $n = 10$ (`15` in `A353738` vs. `17` in `A401832`), where the first cycle appears:
+[OEIS A353738](https://oeis.org/A353738) (`OFFSET 1`, `A353738(1) = 0`) operates on the same graph $P(n, 2)$ ($2^{n-1} \le p < 2^n$) and counts vertices in the longest *shortest* path (maximum component diameter $+ 1$ for $n \ge 2$). By contrast, $a(n)$ counts vertices in the longest *simple* path (`0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795` for $n = 1..19$). Both sequences agree for $n = 1..9$ (`0, 2, 2, 1, 5, 3, 7, 5, 15`), where every connected component of $P(n, 2)$ is a tree (`2-Core = 0`), and first differ at $n = 10$ (`15` in `A353738` vs. `17` for `a(10)`), where the first cycle appears:
 
-| $n$ | Total Primes | Even / Odd Popcount | `A401832(n)` | Max Steps | Verified $P(n, 2)$ Structure |
+| $n$ | Total Primes | Even / Odd Popcount | `a(n)` | Max Steps | Verified $P(n, 2)$ Structure |
 |---:|---:|---:|---:|---:|---|
 | 1 | 0 | 0 / 0 | 0 | 0 | Empty ($[1, 2)$ contains no primes) |
 | 2 | 2 | 1 / 1 | 2 | 1 | `2 -> 3` |
@@ -133,4 +133,4 @@ In the sources checked, we did not find an explicit sublinear upper bound record
 - **Lemke Oliver, R. J., & Soundararajan, K. (2016).** Unexpected biases in the distribution of consecutive primes. *PNAS*, 113(31), E4446–E4454.
 - **Torquato, S., Zhang, G., & De Courcy-Ireland, M. (2018).** Uncovering multiscale order in the prime numbers via scattering. *J. Stat. Mech.*, 2018(9), 093401.
 - **Martin, B., Mauduit, C., & Rivat, J. (2019).** *Propriétés locales des chiffres des nombres premiers*. *Journal of the Institute of Mathematics of Jussieu*, 18(1), 189–224. `doi:10.1017/S1474748017000044`
-- **OEIS Entries:** [A036378](https://oeis.org/A036378) (count of primes in $(2^n, 2^{n+1}]$), [A065049](https://oeis.org/A065049), [A065123](https://oeis.org/A065123), [A065359](https://oeis.org/A065359) (binary prime-maze connectivity and alternating bit sum), [A145667](https://oeis.org/A145667) & [A145668](https://oeis.org/A145668) (Clark, 2009, component counts and sizes of $`P(n, 2)`$), [A353738](https://oeis.org/A353738) (Branicky, 2022, longest shortest path in $`P(n, 2)`$), and [A401832](https://oeis.org/A401832) (longest simple path in $`P(n, 2)`$).
+- **OEIS Entries:** [A036378](https://oeis.org/A036378) (count of primes in $(2^n, 2^{n+1}]$), [A065049](https://oeis.org/A065049), [A065123](https://oeis.org/A065123), [A065359](https://oeis.org/A065359) (binary prime-maze connectivity and alternating bit sum), [A145667](https://oeis.org/A145667) & [A145668](https://oeis.org/A145668) (Clark, 2009, component counts and sizes of $`P(n, 2)`$), and [A353738](https://oeis.org/A353738) (Branicky, 2022, longest shortest path in $`P(n, 2)`$).

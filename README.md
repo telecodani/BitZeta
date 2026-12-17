@@ -5,7 +5,7 @@
 **BitZeta** is an experimental mathematics workspace investigating how the binary representation of prime numbers interacts with their multiplicative and spectral structure. Anchored in the parity of binary 1-bits ($`s_2(p)`$), it connects two research tracks:
 
 - **Analytic & Spectral (Frontiers A & B):** Isolating the Thue–Morse parity bias in primes by subtracting modular wheel null models ($Q = \prod p_i$) to test whether residuals exceed null random-walk scales, alongside analyzing a logarithmic Riemann-type spectrum twisted by $(-1)^{s_2(n)}$ against 200-permutation family-wise Monte Carlo controls.
-- **Combinatorial & Graph-Theoretic (Frontier C — OEIS A401832):** Computing and certifying **A401832** (*"Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit"*) on the $n$-bit binary prime Hamming-1 graph $P(n, 2)$ (`A145667`), combining Pósa rotations, bipartite parity bounds, Hartley band decompositions, OR-Tools CP-SAT, and sparse 2-core HiGHS MILP.
+- **Combinatorial & Graph-Theoretic (Frontier C — Simple Paths in $`P(n, 2)`$):** Computing and certifying $`a(n)`$ (*"Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit"*) on the $n$-bit binary prime Hamming-1 graph $P(n, 2)$ (`A145667`), combining Pósa rotations, bipartite parity bounds, Hartley band decompositions, OR-Tools CP-SAT, and sparse 2-core HiGHS MILP.
 
 ## Repository Layout
 ```text
@@ -70,8 +70,8 @@ pip install -r requirements.txt
 
 ## Certified Results
 
-### Frontier C — OEIS A401832 (Simple Paths in P(n, 2))
-- **Definition ([OEIS A401832](https://oeis.org/A401832)):** *Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit* ($2^{n-1} \le p < 2^n$, `OFFSET 1,2`).
+### Frontier C — Simple Paths in P(n, 2)
+- **Definition ($`a(n)`$):** *Maximum number of primes in a simple path of n-digit primes in base 2 where consecutive primes differ in exactly one bit* ($2^{n-1} \le p < 2^n$, $`a(1) = 0`$).
 - **Confirmed terms (`n = 1..19`):**
   ```text
   0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795
@@ -108,10 +108,10 @@ Lower bounds for `a(2..19)` are verified independently without any solver by sta
 - **Lower-bound Conjecture & Erdős–Rényi heuristic:** We state strictly as a **Conjecture** (not found in the sources checked) that $a(n)$ remains a fixed positive fraction of the largest band as $n \to \infty$ (empirically 26.5–33.6% for $n = 15..19$). An Erdős–Rényi random-graph comparison predicts a giant-component share of ~70–75% of the largest band versus 71–76% observed, which we record strictly as a **heuristic** (not a proof), alongside Hartley's remark expecting no further invariant beyond the bands; proving an unconditional lower bound encounters the prime-pairs barrier $(p, p \pm 2^k)$.
 
 #### Historical Timeline & Literature Provenance
-- **Chronology:** Erdős (1950) $\to$ Cohen–Selfridge (1975) $\to$ Malm (1993) $\to$ Paulsen & Hartley (2002) $\to$ Clark (2009) $\to$ Tao (2011) $\to$ Branicky (2022) $\to$ A401832 (2026).
+- **Chronology:** Erdős (1950) $\to$ Cohen–Selfridge (1975) $\to$ Malm (1993) $\to$ Paulsen & Hartley (2002) $\to$ Clark (2009) $\to$ Tao (2011) $\to$ Branicky (2022) $\to$ BitZeta (2026).
   - **Erdős (1950)** introduced covering congruences for $2^k + p$; **Cohen & Selfridge (1975)** constructed an arithmetic progression of odd integers never of the form $p \pm 2^k$ (plus an explicit 26-digit prime), and **Dirichlet's theorem** applied to their progression gives a positive proportion of isolated primes.
   - **Malm (1993)** studied the power-of-2-difference prime graph ($|p - q| = 2^j$, which allows carries such as $127 \to 131$ and strictly contains $`P(n, 2)`$) and proved it has infinitely many isolated vertices (he did not study $`P(n, 2)`$).
-  - **Paulsen (2002, `Zbl 1160.11304`)** and **Hartley (2002, Theorem 3.2, `Zbl 1090.11008`)** established the binary prime-maze parity and $\lfloor A(p)/3 \rfloor$ band invariants; **Clark (2009)** introduced $P(n, 2)$ in OEIS (`A145667`, `A145668`); **Tao (2011)** proved positive-proportion digit-isolation in every base; **Branicky (2022)** computed `A353738` (shortest paths in $P(n, 2)$, motivated by the 2022 FiveThirtyEight Riddler *"prime ladder"* puzzle; agrees with `A401832` for $n \le 9$ and first differs at $n = 10$).
+  - **Paulsen (2002, `Zbl 1160.11304`)** and **Hartley (2002, Theorem 3.2, `Zbl 1090.11008`)** established the binary prime-maze parity and $\lfloor A(p)/3 \rfloor$ band invariants; **Clark (2009)** introduced $P(n, 2)$ in OEIS (`A145667`, `A145668`); **Tao (2011)** proved positive-proportion digit-isolation in every base; **Branicky (2022)** computed `A353738` (shortest paths in $P(n, 2)$, motivated by the 2022 FiveThirtyEight Riddler *"prime ladder"* puzzle; agrees with $a(n)$ for $n \le 9$ and first differs at $n = 10$).
 - **Citation check note:** Citations of Paulsen (2002) and Hartley (2002) were checked on Dec 6, 2026 across zbMATH, Google Scholar, OpenAlex, and Semantic Scholar: Hartley (2002) is cited only by an unreadable 2012 document, and Paulsen (2002) is cited by Hartley (2002), Brothers (2024, passing mention on a different topic), and that same unreadable 2012 document.
 
 #### Cumulative Mode (2 <= p < 2^n, n = 2..13)

@@ -20,7 +20,7 @@
 - **Frontier C strict mode ($2^{k-1} \le p < 2^k$, `k = 1..19`):**
   - Prime counts: `0, 2, 2, 1, 5, 3, 7, 5, 15, 17, 37, 51, 82, 152, 328, 370, 1097, 1466, 3795`
   - Step counts (`k = 2..19`): `1, 1, 0, 4, 2, 6, 4, 14, 16, 36, 50, 81, 151, 327, 369, 1096, 1465, 3794`
-  - Committed certification tiers (`A401832`): `a(1) = 0` trivial; `a(2..12)` three methods (`DFS` + `CP-SAT` + `HiGHS`); `a(13..18)` two independent exact solvers (`HiGHS MILP` + `OR-Tools CP-SAT` on the shared audited 2-core reduction, `LRAT_status: NA`); `a(19) = 3795` `HiGHS MILP` exact (`32.62s`, `19` lazy rounds) + standalone-verified witness paths (`witnesses_strict_k1_19.txt`).
+  - Committed certification tiers (`a(n)`, `n = 1..19`): `a(1) = 0` trivial; `a(2..12)` three methods (`DFS` + `CP-SAT` + `HiGHS`); `a(13..18)` two independent exact solvers (`HiGHS MILP` + `OR-Tools CP-SAT` on the shared audited 2-core reduction, `LRAT_status: NA`); `a(19) = 3795` `HiGHS MILP` exact (`32.62s`, `19` lazy rounds) + standalone-verified witness paths (`witnesses_strict_k1_19.txt`).
 - **Frontier C cumulative mode ($2 \le p < 2^k$, `k = 2..13`):**
   - Prime counts: `2, 4, 5, 10, 14, 20, 27, 53, 92, 146, 269, 429` (`bitzeta_cpsat_cumulative.json`).
 - **Frontiers A & B scaling null (`bitzeta_ab_scaling.json`):**
@@ -30,4 +30,4 @@
 ## Research Roadmap (Next Milestones)
 1. Close an independent second-solver upper bound for `a(19) = 3795` (`a(18) = 1466` closed via Milestone 1 2-core CP-SAT in `283.94s`).
 2. Push strict $n$-bit certification to `n >= 20` using sparse 2-core HiGHS MILP (plus block-cut decomposition if needed).
-3. Maintain OEIS `A401832` (`n = 1..19`) alongside `witnesses_strict_k1_19.txt`.
+3. Maintain standalone-verified witness paths in `witnesses_strict_k1_19.txt` (`n = 1..19`).
