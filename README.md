@@ -14,6 +14,7 @@ bitzeta/
 ├── RESEARCH_BASE.md                    # Theoretical framework, literature audit, bounds, and tables
 ├── README.md                           # Project overview, provenance, and usage
 ├── CITATION.cff                        # Citation metadata (CFF v1.2.0)
+├── .zenodo.json                        # Zenodo archival software metadata
 ├── LICENSE                             # MIT License
 ├── requirements.txt                    # Python dependencies (numpy, scipy, matplotlib, ortools)
 ├── bitzeta_*.json                      # Archived solver provenance, topology, and scaling datasets
@@ -25,6 +26,7 @@ bitzeta/
 │   ├── prime_hypercube_milp.py         # Frontier C: Audited 2-core pendant-tree HiGHS MILP + CP-SAT model
 │   ├── milestone1_a18_cpsat.py         # Frontier C: Locked Milestone 1 2-core CP-SAT runner & telemetry
 │   ├── analyze_hypercube_topology.py   # Frontier C: OEIS A353738 geodesic, Hartley band, & Tarjan audit
+│   ├── degree_model_n19.py             # Frontier C: Modulo-3 blocked flips, degree model, & n=19 figure
 │   ├── frontier_ab_experiment.py       # Frontiers A & B: Diagnostic figure (N=3e5) and audio synthesis
 │   └── frontier_ab_scaling.py          # Frontiers A & B: Scaling test to N=10^7 (Q<=510510) & 200-MC spectrum
 └── tests/
@@ -61,6 +63,7 @@ pip install -r requirements.txt
    python scripts/prime_hypercube_cpsat.py --mode cumulative --k-max 13 --time-limit 60 --workers 8
    python scripts/prime_hypercube_dfs.py
    python scripts/analyze_hypercube_topology.py
+   python scripts/degree_model_n19.py
    ```
 5. **Frontiers A & B — Baseline figure & multi-scale verification:**
    ```bash

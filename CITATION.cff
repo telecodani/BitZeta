@@ -1,15 +1,16 @@
 cff-version: 1.2.0
 message: "If you use this software or its certified datasets, please cite it using the metadata from this file."
 type: software
-title: "BitZeta"
-version: "0.3.0"
-abstract: "Experimental mathematics workspace investigating how binary 1-bit parity interacts with modular wheel null models, twisted logarithmic spectra, and longest simple paths in the Hamming-1 prime hypercube."
+title: "BitZeta: exact longest simple-path solvers and witness paths for n-bit binary prime hypercubes"
+version: "1.0.0"
+abstract: "Exact longest simple-path solvers (HiGHS MILP and OR-Tools CP-SAT with 2-core pendant-tree reduction), standalone witness verification, degree-distribution diagnostics, and parity/spectral null-model benchmarks for n-bit binary prime hypercubes."
 authors:
   - family-names: "Vrenceanu"
     given-names: "Ioan Daniel"
+    affiliation: "Independent Researcher, Barcelona, Spain"
 repository-code: "https://github.com/telecodani/BitZeta"
 license: MIT
-date-released: "2026-12-05"
+date-released: "2026-12-18"
 keywords:
   - prime numbers
   - binary parity

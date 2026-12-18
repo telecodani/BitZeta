@@ -1,0 +1,13 @@
+{
+  "title": "BitZeta: exact longest simple-path solvers and witness paths for n-bit binary prime hypercubes",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Vrenceanu, Ioan Daniel",
+      "affiliation": "Independent Researcher, Barcelona, Spain"
+    }
+  ],
+  "description": "Exact mixed-integer linear programming (HiGHS) and constraint-programming (OR-Tools CP-SAT) solvers using a 2-core pendant-tree reduction to determine the maximum number of vertices a(n) in a simple path of the n-bit binary prime hypercube P(n, 2) for 1 <= n <= 19. Includes standalone solver-free witness verification, the explicit optimal witness paths in witnesses_strict_k1_19.txt, solver telemetry logs, and degree-distribution diagnostics for P(n, 2)."
+}
